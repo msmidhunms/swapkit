@@ -1,14 +1,28 @@
 [project]
 name = "agents"
 version = "0.1.0"
-description = "Add your description here"
+description = "Agent runtime, tools and approval gates behind small interfaces, picked in config."
 readme = "README.md"
 authors = [
     { name = "Midhun M S", email = "msmidhunms@gmail.com" }
 ]
+license = "MIT"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = ["core"]
+
+[project.entry-points."swapkit.agents.runtimes"]
+single = "agents.runtime:SingleAgentRuntime"
+handoff = "agents.runtime:HandoffRuntime"
+
+[project.entry-points."swapkit.agents.approval"]
+auto = "agents.approval:AutoApprove"
+deny = "agents.approval:DenyAll"
+allowlist = "agents.approval:Allowlist"
+console = "agents.approval:ConsoleApproval"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+core = { workspace = true }
