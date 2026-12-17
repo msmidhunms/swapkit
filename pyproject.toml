@@ -26,12 +26,14 @@ members = [
 core = { workspace = true }
 memory = { workspace = true }
 rag = { workspace = true }
+eval = { workspace = true }
 
 [dependency-groups]
 dev = [
     "core[yaml]",
     "memory",
     "rag",
+    "eval",
     "pytest>=8.0",
     "ruff>=0.6",
 ]

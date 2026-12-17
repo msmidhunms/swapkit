@@ -9,7 +9,7 @@ config. Each package lives in `packages/` and can be installed on its own.
 | [memory](packages/memory) | per-agent memory: save, search, consolidate (`files`, `sqlite`) | ready |
 | [rag](packages/rag) | ingest and retrieve: `bm25`, `dense`, `hybrid` retrievers, swappable embedders and chunkers | ready |
 | agents | agent runtimes and tools | stub |
-| eval | evaluations | stub |
+| [eval](packages/eval) | one runner, many evaluators: `retrieval`, `answer_match`, `llm_judge`, `ragas` | ready |
 | voice | speech to text and text to speech | stub |
 
 ## Installation
