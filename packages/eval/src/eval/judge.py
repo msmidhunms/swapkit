@@ -80,7 +80,7 @@ class LLMJudgeEvaluator:
         try:
             reply = extract_json(self.llm.complete(prompt, system=SYSTEM))
             score = float(reply["score"])
-        except (ValueError, KeyError, TypeError):
+        except ValueError, KeyError, TypeError:
             return None
         if not 1 <= score <= 5:
             return None

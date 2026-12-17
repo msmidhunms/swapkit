@@ -49,6 +49,9 @@ testpaths = ["packages", "examples"]
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.format]
+exclude = ["*.md"]  # keep the hand-aligned examples in the READMEs
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 

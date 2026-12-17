@@ -75,6 +75,6 @@ def test_optional_backends_say_what_to_install():
                     else {}
                 ),
             )
-        except (ImportError, RegistryError, OSError, ValueError, FileNotFoundError):
+        except ImportError, RegistryError, OSError, ValueError, FileNotFoundError:
             continue  # not installed here, or no model file: both are fine in CI
         assert made is not None

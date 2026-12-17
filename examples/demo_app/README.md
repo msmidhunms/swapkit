@@ -72,7 +72,8 @@ assistant you can talk to, see the [voice demo](../../packages/voice/examples/de
 ## Tests
 
 ```sh
-uv run pytest examples
+uv run pytest test_demo_app.py     # from this folder
+uv run pytest examples             # or from the repo root
 ```
 
 [test_demo_app.py](test_demo_app.py) runs the app with each memory store and each

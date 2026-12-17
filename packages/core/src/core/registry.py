@@ -69,7 +69,7 @@ def _summary(obj: Any) -> str:
 def _options(obj: Any) -> dict[str, Any]:
     try:
         signature = inspect.signature(obj)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return {}
     options = {}
     for name, param in signature.parameters.items():
@@ -186,7 +186,7 @@ class Registry[T]:
 def _takes_kwargs(obj: Any) -> bool:
     try:
         return any(p.kind is p.VAR_KEYWORD for p in inspect.signature(obj).parameters.values())
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
 
 
@@ -194,7 +194,7 @@ def _fill(value: Any, placeholders: dict[str, str]) -> Any:
     if isinstance(value, str) and "{" in value and placeholders:
         try:
             return value.format(**placeholders)
-        except (KeyError, IndexError, ValueError):
+        except KeyError, IndexError, ValueError:
             return value
     return value
 
