@@ -31,9 +31,9 @@ uv sync --all-packages     # every package, plus pytest and ruff
 uv run pytest              # run all tests
 ```
 
-Use `uv sync --all-packages`, not plain `uv sync`: the root is not a package itself,
-so plain `uv sync` installs only what the root dev group lists and leaves the other
-packages out.
+Optional extras, such as the voice models, are left out unless you ask for them:
+`uv sync --all-packages --extra whisper --extra piper`. Each package's README lists its
+extras. A later sync without the `--extra` flags removes them again.
 
 ### Use a package in your own project
 
@@ -49,6 +49,14 @@ add `core[yaml]` the same way (`#subdirectory=packages/core`).
 
 Install with uv, not pip: the packages are not on PyPI, and pip would look up a
 dependency such as `core` there and install an unrelated package with the same name.
+
+## Guides
+
+- [Using swapkit from an app](docs/using-from-an-app.md): one settings file, a settings
+  screen, deploying, and wiring the packages together.
+- [Adding a backend](docs/adding-a-backend.md): write a class, give it a name, pick it
+  in config, and run the contract tests.
+- Each package's README covers its interface, config options and a demo.
 
 ## Development
 
