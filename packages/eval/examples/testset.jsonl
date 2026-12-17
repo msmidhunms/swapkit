@@ -1,0 +1,5 @@
+{"id": "consensus", "question": "Which algorithm keeps a replicated log in agreement?", "reference": "Raft", "reference_items": ["Raft"]}
+{"id": "model-check", "question": "What tool finds bugs in a TLA+ spec before coding?", "reference": "The TLC model checker", "reference_items": ["TLC"]}
+{"id": "memory-safety", "question": "Which language gives memory safety without a garbage collector?", "reference": "Rust", "reference_items": ["Rust"]}
+{"id": "storage", "question": "Which book covers storage engines and partitioning?", "reference": "Designing Data-Intensive Applications", "reference_items": ["Designing Data-Intensive Applications"]}
+{"id": "misspelt", "question": "distribted concensus algoritm", "reference": "Raft", "reference_items": ["Raft"]}
