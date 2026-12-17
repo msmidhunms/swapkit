@@ -3,7 +3,7 @@
 single   one agent: think, call tools, answer. The default.
 handoff  a manager (the first agent in the team) can hand a sub-task to a worker by
          name; the worker runs its own loop and its answer comes back to the
-         manager as a tool result. The swarm pattern from swarm-studio3, kept small.
+         manager as a tool result.
 
 Both speak the JSON protocol below with any swapkit LLM.
 """
