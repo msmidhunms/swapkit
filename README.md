@@ -1,0 +1,63 @@
+# swapkit
+
+Building blocks for AI agents where every part can be swapped by changing one line of
+config. Each package lives in `packages/` and can be installed on its own.
+
+| package | what it does | status |
+|---|---|---|
+| [core](packages/core) | config loading, the backend registry, a small LLM interface | ready |
+| [memory](packages/memory) | per-agent memory: save, search, consolidate (`files`, `sqlite`) | ready |
+| rag | retrieval over documents | stub |
+| agents | agent runtimes and tools | stub |
+| eval | evaluations | stub |
+| voice | speech to text and text to speech | stub |
+
+## Installation
+
+You need **Python 3.14** and **[uv](https://docs.astral.sh/uv/)**.
+
+```sh
+# macOS
+brew install uv            # or: curl -LsSf https://astral.sh/uv/install.sh | sh
+uv python install 3.14     # if you don't have it yet
+```
+
+### Work on swapkit itself
+
+```sh
+git clone https://github.com/msmidhunms/swapkit.git
+cd swapkit
+uv sync --all-packages     # every package, plus pytest and ruff
+uv run pytest              # run all tests
+```
+
+Use `uv sync --all-packages`, not plain `uv sync`: the root is not a package itself,
+so plain `uv sync` installs only what the root dev group lists and leaves the other
+packages out.
+
+### Use a package in your own project
+
+Add the package straight from GitHub. uv fetches the packages it depends on (such as
+`core`) from the same repository.
+
+```sh
+uv add "memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
+```
+
+Swap `memory` for any other package name in both places. For YAML config files, also
+add `core[yaml]` the same way (`#subdirectory=packages/core`).
+
+Install with uv, not pip: the packages are not on PyPI, and pip would look up a
+dependency such as `core` there and install an unrelated package with the same name.
+
+## Development
+
+```sh
+uv run pytest                  # tests for every package
+uv run pytest packages/memory  # one package
+uv run ruff check packages     # lint
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
