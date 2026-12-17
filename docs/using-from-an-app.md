@@ -6,16 +6,16 @@ backend in one settings file.
 ## Install
 
 ```sh
-uv add "memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
-uv add "rag @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/rag"
+uv add "swapkit-memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
+uv add "swapkit-rag @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/rag"
 ```
 
-uv fetches `core` and any other swapkit package a package depends on from the same
-repository. Extras go before the `@`: `"rag[local] @ git+..."`. To pin a version, add a
-tag or commit before the `#`: `git+https://github.com/msmidhunms/swapkit@v0.1.0#...`.
+uv fetches `swapkit-core` and any other swapkit package a package depends on from the same
+repository. Extras go before the `@`: `"swapkit-rag[local] @ git+..."`. To pin a version, add a
+tag or commit before the `#`: `git+https://github.com/msmidhunms/swapkit@v0.2.0#...`.
 
-Use uv rather than pip: the packages are not on PyPI, and pip would look up a
-dependency such as `core` there and install an unrelated package with the same name.
+Use uv rather than pip: the packages are not on PyPI, and pip does not know
+that a dependency such as `swapkit-core` comes from the same repository.
 
 ## The pattern
 
@@ -51,9 +51,9 @@ model = "claude-haiku-5-5"
 ```
 
 ```python
-from core import llms, load_config
-from memory import memories, open_memory
-from rag import open_rag
+from swapkit.core import llms, load_config
+from swapkit.memory import memories, open_memory
+from swapkit.rag import open_rag
 
 config = load_config("settings.toml")
 llm = llms.from_config(config.section("llm"))

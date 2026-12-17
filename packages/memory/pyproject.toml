@@ -1,6 +1,6 @@
 [project]
-name = "memory"
-version = "0.1.0"
+name = "swapkit-memory"
+version = "0.2.0"
 description = "Per-agent memory behind one small interface (save, search, consolidate), with swappable stores."
 readme = "README.md"
 authors = [
@@ -8,15 +8,18 @@ authors = [
 ]
 license = "MIT"
 requires-python = ">=3.14"
-dependencies = ["core"]
+dependencies = ["swapkit-core"]
 
 [project.entry-points."swapkit.memory"]
-files = "memory.files:FileMemory"
-sqlite = "memory.sqlite:SqliteMemory"
+files = "swapkit.memory.files:FileMemory"
+sqlite = "swapkit.memory.sqlite:SqliteMemory"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "swapkit.memory"
+
 [tool.uv.sources]
-core = { workspace = true }
+swapkit-core = { workspace = true }

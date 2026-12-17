@@ -1,6 +1,6 @@
 [project]
 name = "swapkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
@@ -23,21 +23,21 @@ members = [
 ]
 
 [tool.uv.sources]
-core = { workspace = true }
-memory = { workspace = true }
-rag = { workspace = true }
-eval = { workspace = true }
-agents = { workspace = true }
-voice = { workspace = true }
+swapkit-core = { workspace = true }
+swapkit-memory = { workspace = true }
+swapkit-rag = { workspace = true }
+swapkit-eval = { workspace = true }
+swapkit-agents = { workspace = true }
+swapkit-voice = { workspace = true }
 
 [dependency-groups]
 dev = [
-    "core[yaml]",
-    "memory",
-    "rag",
-    "eval",
-    "agents",
-    "voice",
+    "swapkit-core[yaml]",
+    "swapkit-memory",
+    "swapkit-rag",
+    "swapkit-eval",
+    "swapkit-agents",
+    "swapkit-voice",
     "pytest>=8.0",
     "ruff>=0.6",
 ]
@@ -56,4 +56,4 @@ exclude = ["*.md"]  # keep the hand-aligned examples in the READMEs
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "memory", "rag", "agents", "eval", "voice"]
+known-first-party = ["swapkit"]

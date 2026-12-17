@@ -26,10 +26,10 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from agents import AgentSpec, memory_tools, open_runtime, tool
-from core import llms
-from memory import open_memory
-from voice import Audio, open_voice
+from swapkit.agents import AgentSpec, memory_tools, open_runtime, tool
+from swapkit.core import llms
+from swapkit.memory import open_memory
+from swapkit.voice import Audio, open_voice
 
 os.environ.setdefault("HF_HUB_VERBOSITY", "error")  # no "set a HF_TOKEN" notice for public models
 

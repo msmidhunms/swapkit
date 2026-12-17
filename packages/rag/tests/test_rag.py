@@ -1,7 +1,7 @@
 import pytest
 
-from rag import Document, Retriever, chunkers, embedders, open_rag, retrievers
-from rag.chunking import split_paragraphs
+from swapkit.rag import Document, Retriever, chunkers, embedders, open_rag, retrievers
+from swapkit.rag.chunking import split_paragraphs
 
 DOCS = [
     Document("sicp", "SICP is the classic introduction to programming and abstraction."),

@@ -1,6 +1,6 @@
 [project]
-name = "voice"
-version = "0.1.0"
+name = "swapkit-voice"
+version = "0.2.0"
 description = "Voice turns (speech-to-text, owner gate, reply, text-to-speech) with every stage picked in config."
 readme = "README.md"
 authors = [
@@ -8,7 +8,7 @@ authors = [
 ]
 license = "MIT"
 requires-python = ">=3.14"
-dependencies = ["core"]
+dependencies = ["swapkit-core"]
 
 [project.optional-dependencies]
 whisper = ["faster-whisper>=1.0", "numpy>=1.26"]
@@ -20,22 +20,25 @@ mic = ["sounddevice>=0.5", "numpy>=1.26"]
 speaker = ["resemblyzer>=0.1.4", "numpy>=1.26", "setuptools<81"]
 
 [project.entry-points."swapkit.voice.stt"]
-scripted = "voice.speech_to_text:ScriptedSTT"
-faster_whisper = "voice.speech_to_text:FasterWhisperSTT"
+scripted = "swapkit.voice.speech_to_text:ScriptedSTT"
+faster_whisper = "swapkit.voice.speech_to_text:FasterWhisperSTT"
 
 [project.entry-points."swapkit.voice.tts"]
-silence = "voice.text_to_speech:SilenceTTS"
-piper = "voice.text_to_speech:PiperTTS"
+silence = "swapkit.voice.text_to_speech:SilenceTTS"
+piper = "swapkit.voice.text_to_speech:PiperTTS"
 
 [project.entry-points."swapkit.voice.gate"]
-allow_all = "voice.gating:AllowAll"
-loudness = "voice.gating:LoudnessGate"
-wake_phrase = "voice.gating:WakePhraseGate"
-speaker_id = "voice.gating:SpeakerIdGate"
+allow_all = "swapkit.voice.gating:AllowAll"
+loudness = "swapkit.voice.gating:LoudnessGate"
+wake_phrase = "swapkit.voice.gating:WakePhraseGate"
+speaker_id = "swapkit.voice.gating:SpeakerIdGate"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "swapkit.voice"
+
 [tool.uv.sources]
-core = { workspace = true }
+swapkit-core = { workspace = true }

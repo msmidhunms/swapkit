@@ -12,9 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from core.llm import ScriptedLLM
-from eval import Sample, load_samples, open_evals
-from rag import Document, open_rag
+from swapkit.core.llm import ScriptedLLM
+from swapkit.eval import Sample, load_samples, open_evals
+from swapkit.rag import Document, open_rag
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="eval-demo-"))
 samples = load_samples(Path(__file__).with_name("testset.jsonl"))

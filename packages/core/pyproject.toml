@@ -1,6 +1,6 @@
 [project]
-name = "core"
-version = "0.1.0"
+name = "swapkit-core"
+version = "0.2.0"
 description = "Config loading, plugin registry and a small LLM interface shared by every swapkit package."
 readme = "README.md"
 authors = [
@@ -14,11 +14,14 @@ dependencies = []
 yaml = ["pyyaml>=6.0"]
 
 [project.entry-points."swapkit.llm"]
-echo = "core.llm:EchoLLM"
-scripted = "core.llm:ScriptedLLM"
-openai_compat = "core.llm:OpenAICompatLLM"
-anthropic = "core.llm:AnthropicLLM"
+echo = "swapkit.core.llm:EchoLLM"
+scripted = "swapkit.core.llm:ScriptedLLM"
+openai_compat = "swapkit.core.llm:OpenAICompatLLM"
+anthropic = "swapkit.core.llm:AnthropicLLM"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "swapkit.core"

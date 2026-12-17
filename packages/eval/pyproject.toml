@@ -1,6 +1,6 @@
 [project]
-name = "eval"
-version = "0.1.0"
+name = "swapkit-eval"
+version = "0.2.0"
 description = "One eval runner that holds several evaluators at once (deterministic, LLM-as-judge, Ragas), picked in config."
 readme = "README.md"
 authors = [
@@ -8,20 +8,23 @@ authors = [
 ]
 license = "MIT"
 requires-python = ">=3.14"
-dependencies = ["core"]
+dependencies = ["swapkit-core"]
 
 [project.optional-dependencies]
 ragas = ["ragas>=0.4.4,<0.5", "openai>=1.40", "anthropic>=0.40", "instructor>=1.0"]
 
 [project.entry-points."swapkit.evals"]
-retrieval = "eval.deterministic:RetrievalEvaluator"
-answer_match = "eval.deterministic:AnswerMatchEvaluator"
-llm_judge = "eval.judge:LLMJudgeEvaluator"
-ragas = "eval.ragas_backend:RagasEvaluator"
+retrieval = "swapkit.eval.deterministic:RetrievalEvaluator"
+answer_match = "swapkit.eval.deterministic:AnswerMatchEvaluator"
+llm_judge = "swapkit.eval.judge:LLMJudgeEvaluator"
+ragas = "swapkit.eval.ragas_backend:RagasEvaluator"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "swapkit.eval"
+
 [tool.uv.sources]
-core = { workspace = true }
+swapkit-core = { workspace = true }

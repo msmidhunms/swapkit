@@ -6,16 +6,16 @@ small LLM interface. No required dependencies (PyYAML only if you load YAML file
 ## Installation
 
 See [Installation](../../README.md#installation) in the main README. Every other
-package depends on `core`, so you rarely add it yourself. For YAML config files:
+package depends on `swapkit-core`, so you rarely add it yourself. For YAML config files:
 
 ```sh
-uv add "core[yaml] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/core"
+uv add "swapkit-core[yaml] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/core"
 ```
 
 ## Config
 
 ```python
-from core import load_config
+from swapkit.core import load_config
 
 config = load_config("settings.toml")      # .toml, .yaml / .yml or .json
 config.get("memory.backend")               # "files"; get("a.b", default) for missing keys
@@ -63,7 +63,7 @@ directory = "data/memory/{agent}"
 ```
 
 ```python
-from memory import memories
+from swapkit.memory import memories
 
 store = memories.from_config(config.section("memory"), agent="planner")
 ```
@@ -85,7 +85,7 @@ A backend gets into a registry in one of two ways:
 
   ```toml
   [project.entry-points."swapkit.memory"]
-  sqlite = "memory.sqlite:SqliteMemory"
+  sqlite = "swapkit.memory.sqlite:SqliteMemory"
   ```
 
 - **The `register` decorator**, for code in your app:
@@ -122,7 +122,7 @@ class LLM(Protocol):
 ```
 
 ```python
-from core import llms
+from swapkit.core import llms
 
 llm = llms.from_config(config.section("llm"))
 print(llm.complete("Summarise this in one line: ...", system="Be brief."))
@@ -150,7 +150,7 @@ The two API backends use only the standard library, so no provider SDK is instal
 fails when the LLM is created. Keys are read from the environment variable named in
 `api_key_env`, never from the config file.
 
-`core.llm.extract_json(reply)` pulls the JSON object out of a model reply, even with
+`swapkit.core.llm.extract_json(reply)` pulls the JSON object out of a model reply, even with
 text or a code fence around it.
 
 ## Tests

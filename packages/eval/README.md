@@ -22,7 +22,7 @@ See [Installation](../../README.md#installation) in the main README. In short:
 uv sync --all-packages
 
 # or in your own project
-uv add "eval @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/eval"
+uv add "swapkit-eval @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/eval"
 ```
 
 `eval` needs only `core`. The `retrieval`, `answer_match` and `llm_judge` evaluators
@@ -30,13 +30,13 @@ need nothing else. For `ragas`, add the `ragas` extra:
 
 ```sh
 uv sync --all-packages --extra ragas                                                  # in swapkit
-uv add "eval[ragas] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/eval"  # elsewhere
+uv add "swapkit-eval[ragas] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/eval"  # elsewhere
 ```
 
 ## Quick start
 
 ```python
-from eval import Sample, open_evals
+from swapkit.eval import Sample, open_evals
 
 samples = [
     Sample(
@@ -63,7 +63,7 @@ A test set is a JSONL file with one question per line:
 ```
 
 ```python
-from eval import load_samples
+from swapkit.eval import load_samples
 samples = load_samples("testset.jsonl")        # load_samples(path, limit=10) for a quick run
 ```
 
@@ -85,8 +85,8 @@ Give the runner an `answer` function: question in, `(answer, passages)` out. The
 calls it for every sample, so one test set measures any app, or any config of one app:
 
 ```python
-from eval import load_samples, open_evals
-from rag import open_rag
+from swapkit.eval import load_samples, open_evals
+from swapkit.rag import open_rag
 
 def make_app(backend):
     rag = open_rag(backend)
@@ -195,8 +195,8 @@ model = "claude-haiku-5-5"
 ```
 
 ```python
-from core import llms, load_config
-from eval import load_samples, open_evals
+from swapkit.core import llms, load_config
+from swapkit.eval import load_samples, open_evals
 
 config = load_config("settings.toml")
 judge = llms.from_config(config.section("llm"))
@@ -237,7 +237,7 @@ SWAPKIT__EVALS__BACKENDS='["retrieval"]' uv run python run_evals.py
 An evaluator is any object with a `name` and `evaluate(sample) -> dict of scores`:
 
 ```python
-from eval import evaluators
+from swapkit.eval import evaluators
 
 @evaluators.register("length")
 class LengthEvaluator:

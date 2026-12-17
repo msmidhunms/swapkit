@@ -12,9 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from agents import AgentSpec, gates, memory_tools, open_runtime, runtimes, tool
-from core.llm import ScriptedLLM
-from memory import open_memory
+from swapkit.agents import AgentSpec, gates, memory_tools, open_runtime, runtimes, tool
+from swapkit.core.llm import ScriptedLLM
+from swapkit.memory import open_memory
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="agents-demo-"))
 

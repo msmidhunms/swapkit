@@ -1,6 +1,6 @@
 [project]
-name = "agents"
-version = "0.1.0"
+name = "swapkit-agents"
+version = "0.2.0"
 description = "Agent runtime, tools and approval gates behind small interfaces, picked in config."
 readme = "README.md"
 authors = [
@@ -8,21 +8,24 @@ authors = [
 ]
 license = "MIT"
 requires-python = ">=3.14"
-dependencies = ["core"]
+dependencies = ["swapkit-core"]
 
 [project.entry-points."swapkit.agents.runtimes"]
-single = "agents.runtime:SingleAgentRuntime"
-handoff = "agents.runtime:HandoffRuntime"
+single = "swapkit.agents.runtime:SingleAgentRuntime"
+handoff = "swapkit.agents.runtime:HandoffRuntime"
 
 [project.entry-points."swapkit.agents.approval"]
-auto = "agents.approval:AutoApprove"
-deny = "agents.approval:DenyAll"
-allowlist = "agents.approval:Allowlist"
-console = "agents.approval:ConsoleApproval"
+auto = "swapkit.agents.approval:AutoApprove"
+deny = "swapkit.agents.approval:DenyAll"
+allowlist = "swapkit.agents.approval:Allowlist"
+console = "swapkit.agents.approval:ConsoleApproval"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "swapkit.agents"
+
 [tool.uv.sources]
-core = { workspace = true }
+swapkit-core = { workspace = true }

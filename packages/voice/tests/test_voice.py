@@ -1,7 +1,7 @@
 import pytest
 
-from core.registry import RegistryError
-from voice import Audio, gates, open_gate, open_voice, stt, tone, tts
+from swapkit.core.registry import RegistryError
+from swapkit.voice import Audio, gates, open_gate, open_voice, stt, tone, tts
 
 
 def test_registries():

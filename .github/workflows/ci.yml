@@ -28,7 +28,7 @@ jobs:
           python-version: "3.14"
       # Each package with only its own dependencies, so a missing one shows up here.
       - run: >-
-          uv sync --locked --no-dev --package ${{ matrix.package }}
+          uv sync --locked --no-dev --package swapkit-${{ matrix.package }}
           ${{ matrix.package == 'core' && '--extra yaml' || '' }}
       - run: uv pip install pytest
       - run: uv run --no-sync pytest packages/${{ matrix.package }}

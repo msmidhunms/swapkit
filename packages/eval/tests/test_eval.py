@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from core.llm import ScriptedLLM
-from core.registry import RegistryError
-from eval import EvalRunner, Evaluator, Sample, evaluators, load_samples, open_evals
+from swapkit.core.llm import ScriptedLLM
+from swapkit.core.registry import RegistryError
+from swapkit.eval import EvalRunner, Evaluator, Sample, evaluators, load_samples, open_evals
 
 SAMPLES = [
     Sample(
@@ -112,7 +112,7 @@ def test_load_samples_accepts_ragas_names(tmp_path):
 
 
 def test_ragas_without_the_extra_says_what_to_install():
-    pytest.importorskip("eval.ragas_backend")
+    pytest.importorskip("swapkit.eval.ragas_backend")
     try:
         import ragas  # noqa: F401
     except ImportError:

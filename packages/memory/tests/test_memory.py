@@ -4,8 +4,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from core.llm import ScriptedLLM
-from memory import MemoryStore, NoteStore, memories, open_memory
+from swapkit.core.llm import ScriptedLLM
+from swapkit.memory import MemoryStore, NoteStore, memories, open_memory
 
 
 @pytest.fixture(params=["files", "sqlite"])
@@ -51,6 +51,20 @@ def test_search_finds_the_matching_line(store):
 def test_secrets_are_not_kept(store):
     store.save("key is sk-abcdefghijklmnopqrstuvwxyz123456", topic="keys")
     assert "sk-" not in store.read("keys")
+
+
+def test_save_can_keep_an_older_date(store):
+    old = date(2026, 1, 2)
+    store.save("Prefers aisle seats", topic="travel", modified=old)
+    store.save("Likes tea", topic="drinks")
+    assert {n.topic: n.modified for n in store.notes()} == {"travel": old, "drinks": date.today()}
+
+
+def test_index_and_fingerprint_follow_the_notes(store):
+    before = store.fingerprint()
+    store.save("Likes tea", topic="drinks", summary="What to pour")
+    assert "drinks" in store.index() and "What to pour" in store.index()
+    assert store.fingerprint() != before
 
 
 def test_bad_topic_and_missing_note(store):

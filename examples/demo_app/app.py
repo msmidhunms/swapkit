@@ -23,13 +23,13 @@ import re
 import sys
 from pathlib import Path
 
-from agents import AgentSpec, gates, memory_tools, open_runtime, runtimes, tool
-from core import Config, llms, load_config
-from eval import evaluators, load_samples, open_evals
-from memory import memories, open_memory
-from rag import Document, chunkers, embedders, open_rag, retrievers
-from voice import gates as voice_gates
-from voice import open_voice, stt, tone, tts
+from swapkit.agents import AgentSpec, gates, memory_tools, open_runtime, runtimes, tool
+from swapkit.core import Config, llms, load_config
+from swapkit.eval import evaluators, load_samples, open_evals
+from swapkit.memory import memories, open_memory
+from swapkit.rag import Document, chunkers, embedders, open_rag, retrievers
+from swapkit.voice import gates as voice_gates
+from swapkit.voice import open_voice, stt, tone, tts
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]

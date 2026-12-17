@@ -112,8 +112,8 @@ path = "data/memory.db"
 ```
 
 ```python
-from core import load_config
-from memory import open_memory
+from swapkit.core import load_config
+from swapkit.memory import open_memory
 
 config = load_config("settings.toml")
 notes = open_memory(config.section("memory"), agent="helper")
@@ -151,17 +151,18 @@ extras. A later sync without the `--extra` flags removes them again.
 ### Use a package in your own project
 
 Add the package straight from GitHub. uv fetches the packages it depends on (such as
-`core`) from the same repository.
+`swapkit-core`) from the same repository.
 
 ```sh
-uv add "memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
+uv add "swapkit-memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
 ```
 
-Swap `memory` for any other package name in both places. For YAML config files, also
-add `core[yaml]` the same way (`#subdirectory=packages/core`).
+Swap `memory` for any other package name in both places. The import is
+`swapkit.memory`. For YAML config files, also
+add `swapkit-core[yaml]` the same way (`#subdirectory=packages/core`).
 
-Install with uv, not pip: the packages are not on PyPI, and pip would look up a
-dependency such as `core` there and install an unrelated package with the same name.
+Install with uv, not pip: the packages are not on PyPI, and pip does not know
+that a dependency such as `swapkit-core` comes from the same repository.
 
 ## Guides and demos
 

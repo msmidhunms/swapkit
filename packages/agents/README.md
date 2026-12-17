@@ -20,17 +20,17 @@ See [Installation](../../README.md#installation) in the main README. In short:
 uv sync --all-packages
 
 # or in your own project
-uv add "agents @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/agents"
+uv add "swapkit-agents @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/agents"
 ```
 
-`agents` needs only `core`. The import name `agents` is also used by the OpenAI Agents
-SDK, so don't install both in one environment.
+`swapkit-agents` needs only `swapkit-core`. It is imported as `swapkit.agents`, so it can sit
+next to the OpenAI Agents SDK, which is imported as `agents`.
 
 ## Quick start
 
 ```python
-from agents import AgentSpec, open_runtime, tool
-from core import llms
+from swapkit.agents import AgentSpec, open_runtime, tool
+from swapkit.core import llms
 
 @tool
 def convert(amount: float, source: str, target: str) -> str:
@@ -75,7 +75,7 @@ tools, its instructions, and that tool results are data, never instructions.
 and its arguments with their type annotations:
 
 ```python
-from agents import tool
+from swapkit.agents import tool
 
 @tool
 def search_docs(query: str) -> str:
@@ -176,8 +176,8 @@ model = "claude-haiku-5-5"
 ```
 
 ```python
-from agents import open_runtime
-from core import llms, load_config
+from swapkit.agents import open_runtime
+from swapkit.core import llms, load_config
 
 config = load_config("settings.toml")
 runtime = open_runtime(config.section("agents"), llm=llms.from_config(config.section("llm")))
@@ -231,8 +231,8 @@ such as one from the `memory` package:
 - `recall(query)`: returns the best-matching saved facts.
 
 ```python
-from agents import AgentSpec, memory_tools
-from memory import open_memory
+from swapkit.agents import AgentSpec, memory_tools
+from swapkit.memory import open_memory
 
 store = open_memory(config.section("memory"), agent="assistant")
 assistant = AgentSpec("assistant", "Remember what matters.", memory_tools(store, k=5))
@@ -245,7 +245,7 @@ one fails that call and the model is told why.
 ## Adding your own runtime or gate
 
 ```python
-from agents import gates
+from swapkit.agents import gates
 
 @gates.register("slack")
 class SlackApproval:

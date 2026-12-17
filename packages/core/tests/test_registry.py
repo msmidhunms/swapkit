@@ -2,8 +2,8 @@ from typing import Protocol, runtime_checkable
 
 import pytest
 
-from core import Registry, RegistryError, llms
-from core.llm import ScriptedLLM, extract_json
+from swapkit.core import Registry, RegistryError, llms
+from swapkit.core.llm import ScriptedLLM, extract_json
 
 
 @runtime_checkable

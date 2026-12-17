@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from core import load_config
-from core.config import dumps_toml
+from swapkit.core import load_config
+from swapkit.core.config import dumps_toml
 
 
 def write(tmp_path, name, text):

@@ -1,6 +1,6 @@
 import pytest
 
-from agents import (
+from swapkit.agents import (
     AgentSpec,
     Runtime,
     Tool,
@@ -10,8 +10,8 @@ from agents import (
     runtimes,
     tool,
 )
-from agents.base import ToolCall
-from core.llm import ScriptedLLM
+from swapkit.agents.base import ToolCall
+from swapkit.core.llm import ScriptedLLM
 
 
 @tool

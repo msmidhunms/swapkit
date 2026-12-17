@@ -19,15 +19,15 @@ See [Installation](../../README.md#installation) in the main README. In short:
 uv sync --all-packages
 
 # or in your own project
-uv add "memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
+uv add "swapkit-memory @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/memory"
 ```
 
-`memory` needs only `core` and the Python standard library.
+`swapkit-memory` needs only `swapkit-core` and the Python standard library.
 
 ## Quick start
 
 ```python
-from memory import open_memory
+from swapkit.memory import open_memory
 
 store = open_memory(
     {"backend": "files", "files": {"directory": "data/memory/{agent}"}},
@@ -69,8 +69,8 @@ path = "data/memory.db"                  # one file; each agent gets its own tab
 ```
 
 ```python
-from core import load_config
-from memory import open_memory
+from swapkit.core import load_config
+from swapkit.memory import open_memory
 
 config = load_config("settings.toml")
 store = open_memory(config.section("memory"), agent="planner")
@@ -107,10 +107,13 @@ Both stores also have these (the `NoteStore` protocol), for agent tools such as
 store.topics() -> list[str]
 store.read(topic) -> str        # KeyError if there is no such note
 store.delete(topic)             # KeyError if there is no such note
+store.index() -> str            # one line per note, shown to an agent at session start
+store.notes() -> list[Note]     # topic, summary, content and modified date
+store.fingerprint() -> str      # changes whenever a note or summary changes
 ```
 
-Both also have `store.index()`, one line per note with its summary: what an agent is
-shown at the start of a session.
+Their `save` also takes `modified=date(...)`, which keeps a note's old date when you
+import it from somewhere else.
 
 ## Consolidation
 
@@ -130,7 +133,7 @@ Run `consolidate` once a day, from a scheduled job.
    meanwhile, only the expiry step is applied.
 
 ```python
-from core import llms
+from swapkit.core import llms
 
 llm = llms.from_config({"backend": "anthropic", "anthropic": {"model": "claude-haiku-5-5"}})
 report = store.consolidate(llm=llm)
@@ -160,7 +163,7 @@ With `sqlite`, all agents share one file, with one table each.
 Any class with `save`, `search` and `consolidate` works. Register it in your app:
 
 ```python
-from memory import memories
+from swapkit.memory import memories
 
 @memories.register("redis")
 class RedisMemory:

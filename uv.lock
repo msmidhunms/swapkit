@@ -9,25 +9,14 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "agents",
-    "core",
-    "eval",
-    "memory",
-    "rag",
     "swapkit",
-    "voice",
+    "swapkit-agents",
+    "swapkit-core",
+    "swapkit-eval",
+    "swapkit-memory",
+    "swapkit-rag",
+    "swapkit-voice",
 ]
-
-[[package]]
-name = "agents"
-version = "0.1.0"
-source = { editable = "packages/agents" }
-dependencies = [
-    { name = "core" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "core", editable = "packages/core" }]
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -434,20 +423,6 @@ wheels = [
 ]
 
 [[package]]
-name = "core"
-version = "0.1.0"
-source = { editable = "packages/core" }
-
-[package.optional-dependencies]
-yaml = [
-    { name = "pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pyyaml", marker = "extra == 'yaml'", specifier = ">=6.0" }]
-provides-extras = ["yaml"]
-
-[[package]]
 name = "ctranslate2"
 version = "4.9.3"
 source = { registry = "https://pypi.org/simple" }
@@ -621,32 +596,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/e0/4d/f332313098c1de1b2
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a7/5f/ed01f9a3cdffbd5a008556fc7b2a08ddb1cc6ace7effa7340604b1d16699/docstring_parser-0.18.0-py3-none-any.whl", hash = "sha256:b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b", size = 22484, upload-time = "2026-04-14T04:09:18.638Z" },
 ]
-
-[[package]]
-name = "eval"
-version = "0.1.0"
-source = { editable = "packages/eval" }
-dependencies = [
-    { name = "core" },
-]
-
-[package.optional-dependencies]
-ragas = [
-    { name = "anthropic" },
-    { name = "instructor" },
-    { name = "openai" },
-    { name = "ragas" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "anthropic", marker = "extra == 'ragas'", specifier = ">=0.40" },
-    { name = "core", editable = "packages/core" },
-    { name = "instructor", marker = "extra == 'ragas'", specifier = ">=1.0" },
-    { name = "openai", marker = "extra == 'ragas'", specifier = ">=1.40" },
-    { name = "ragas", marker = "extra == 'ragas'", specifier = ">=0.4.4,<0.5" },
-]
-provides-extras = ["ragas"]
 
 [[package]]
 name = "faster-whisper"
@@ -1429,17 +1378,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec9
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979, upload-time = "2022-08-14T12:40:09.779Z" },
 ]
-
-[[package]]
-name = "memory"
-version = "0.1.0"
-source = { editable = "packages/memory" }
-dependencies = [
-    { name = "core" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "core", editable = "packages/core" }]
 
 [[package]]
 name = "meteorjson"
@@ -2477,28 +2415,6 @@ wheels = [
 ]
 
 [[package]]
-name = "rag"
-version = "0.1.0"
-source = { editable = "packages/rag" }
-dependencies = [
-    { name = "core" },
-    { name = "numpy" },
-]
-
-[package.optional-dependencies]
-local = [
-    { name = "sentence-transformers" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "core", editable = "packages/core" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "sentence-transformers", marker = "extra == 'local'", specifier = ">=3.0" },
-]
-provides-extras = ["local"]
-
-[[package]]
 name = "ragas"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -2972,34 +2888,158 @@ wheels = [
 
 [[package]]
 name = "swapkit"
-version = "0.1.0"
+version = "0.2.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
-    { name = "agents" },
-    { name = "core", extra = ["yaml"] },
-    { name = "eval" },
-    { name = "memory" },
     { name = "pytest" },
-    { name = "rag" },
     { name = "ruff" },
-    { name = "voice" },
+    { name = "swapkit-agents" },
+    { name = "swapkit-core", extra = ["yaml"] },
+    { name = "swapkit-eval" },
+    { name = "swapkit-memory" },
+    { name = "swapkit-rag" },
+    { name = "swapkit-voice" },
 ]
 
 [package.metadata]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "agents", editable = "packages/agents" },
-    { name = "core", extras = ["yaml"], editable = "packages/core" },
-    { name = "eval", editable = "packages/eval" },
-    { name = "memory", editable = "packages/memory" },
     { name = "pytest", specifier = ">=8.0" },
-    { name = "rag", editable = "packages/rag" },
     { name = "ruff", specifier = ">=0.6" },
-    { name = "voice", editable = "packages/voice" },
+    { name = "swapkit-agents", editable = "packages/agents" },
+    { name = "swapkit-core", extras = ["yaml"], editable = "packages/core" },
+    { name = "swapkit-eval", editable = "packages/eval" },
+    { name = "swapkit-memory", editable = "packages/memory" },
+    { name = "swapkit-rag", editable = "packages/rag" },
+    { name = "swapkit-voice", editable = "packages/voice" },
 ]
+
+[[package]]
+name = "swapkit-agents"
+version = "0.2.0"
+source = { editable = "packages/agents" }
+dependencies = [
+    { name = "swapkit-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "swapkit-core", editable = "packages/core" }]
+
+[[package]]
+name = "swapkit-core"
+version = "0.2.0"
+source = { editable = "packages/core" }
+
+[package.optional-dependencies]
+yaml = [
+    { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pyyaml", marker = "extra == 'yaml'", specifier = ">=6.0" }]
+provides-extras = ["yaml"]
+
+[[package]]
+name = "swapkit-eval"
+version = "0.2.0"
+source = { editable = "packages/eval" }
+dependencies = [
+    { name = "swapkit-core" },
+]
+
+[package.optional-dependencies]
+ragas = [
+    { name = "anthropic" },
+    { name = "instructor" },
+    { name = "openai" },
+    { name = "ragas" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anthropic", marker = "extra == 'ragas'", specifier = ">=0.40" },
+    { name = "instructor", marker = "extra == 'ragas'", specifier = ">=1.0" },
+    { name = "openai", marker = "extra == 'ragas'", specifier = ">=1.40" },
+    { name = "ragas", marker = "extra == 'ragas'", specifier = ">=0.4.4,<0.5" },
+    { name = "swapkit-core", editable = "packages/core" },
+]
+provides-extras = ["ragas"]
+
+[[package]]
+name = "swapkit-memory"
+version = "0.2.0"
+source = { editable = "packages/memory" }
+dependencies = [
+    { name = "swapkit-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "swapkit-core", editable = "packages/core" }]
+
+[[package]]
+name = "swapkit-rag"
+version = "0.2.0"
+source = { editable = "packages/rag" }
+dependencies = [
+    { name = "numpy" },
+    { name = "swapkit-core" },
+]
+
+[package.optional-dependencies]
+local = [
+    { name = "sentence-transformers" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "sentence-transformers", marker = "extra == 'local'", specifier = ">=3.0" },
+    { name = "swapkit-core", editable = "packages/core" },
+]
+provides-extras = ["local"]
+
+[[package]]
+name = "swapkit-voice"
+version = "0.2.0"
+source = { editable = "packages/voice" }
+dependencies = [
+    { name = "swapkit-core" },
+]
+
+[package.optional-dependencies]
+mic = [
+    { name = "numpy" },
+    { name = "sounddevice" },
+]
+piper = [
+    { name = "piper-tts" },
+]
+speaker = [
+    { name = "numpy" },
+    { name = "resemblyzer" },
+    { name = "setuptools" },
+]
+whisper = [
+    { name = "faster-whisper" },
+    { name = "numpy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "faster-whisper", marker = "extra == 'whisper'", specifier = ">=1.0" },
+    { name = "numpy", marker = "extra == 'mic'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'speaker'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'whisper'", specifier = ">=1.26" },
+    { name = "piper-tts", marker = "extra == 'piper'", specifier = ">=1.2" },
+    { name = "resemblyzer", marker = "extra == 'speaker'", specifier = ">=0.1.4" },
+    { name = "setuptools", marker = "extra == 'speaker'", specifier = "<81" },
+    { name = "sounddevice", marker = "extra == 'mic'", specifier = ">=0.5" },
+    { name = "swapkit-core", editable = "packages/core" },
+]
+provides-extras = ["whisper", "piper", "mic", "speaker"]
 
 [[package]]
 name = "sympy"
@@ -3329,46 +3369,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/30/cf/160031bc74a38aededf094ab5257bdcaa8845b611b58a5735c1588f5180f/uuid_utils-0.20.0-cp315-cp315t-win_amd64.whl", hash = "sha256:a0995e5623714e6512ae0459ed6c4381ce8c94c28853253da13bde99a668204e", size = 181405, upload-time = "2026-11-27T20:26:48.423Z" },
     { url = "https://files.pythonhosted.org/packages/bf/4f/3b5fca51f9a51c4d6a42ec9777dfafba31f2219a55f4d65c3bf24a3d70e5/uuid_utils-0.20.0-cp315-cp315t-win_arm64.whl", hash = "sha256:96a698dfc6c66893f30dae630b52f333823e92533e9cd0f034a91baaae4b31d0", size = 178793, upload-time = "2026-11-27T20:26:49.751Z" },
 ]
-
-[[package]]
-name = "voice"
-version = "0.1.0"
-source = { editable = "packages/voice" }
-dependencies = [
-    { name = "core" },
-]
-
-[package.optional-dependencies]
-mic = [
-    { name = "numpy" },
-    { name = "sounddevice" },
-]
-piper = [
-    { name = "piper-tts" },
-]
-speaker = [
-    { name = "numpy" },
-    { name = "resemblyzer" },
-    { name = "setuptools" },
-]
-whisper = [
-    { name = "faster-whisper" },
-    { name = "numpy" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "core", editable = "packages/core" },
-    { name = "faster-whisper", marker = "extra == 'whisper'", specifier = ">=1.0" },
-    { name = "numpy", marker = "extra == 'mic'", specifier = ">=1.26" },
-    { name = "numpy", marker = "extra == 'speaker'", specifier = ">=1.26" },
-    { name = "numpy", marker = "extra == 'whisper'", specifier = ">=1.26" },
-    { name = "piper-tts", marker = "extra == 'piper'", specifier = ">=1.2" },
-    { name = "resemblyzer", marker = "extra == 'speaker'", specifier = ">=0.1.4" },
-    { name = "setuptools", marker = "extra == 'speaker'", specifier = "<81" },
-    { name = "sounddevice", marker = "extra == 'mic'", specifier = ">=0.5" },
-]
-provides-extras = ["whisper", "piper", "mic", "speaker"]
 
 [[package]]
 name = "webrtcvad"

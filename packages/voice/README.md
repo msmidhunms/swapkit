@@ -30,7 +30,7 @@ are optional extras:
 uv sync --all-packages --extra whisper --extra piper --extra mic
 
 # or in your own project
-uv add "voice[whisper,piper] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/voice"
+uv add "swapkit-voice[whisper,piper] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/voice"
 ```
 
 `uv sync` installs exactly what you ask for, so a later plain `uv sync --all-packages`
@@ -144,7 +144,7 @@ in well under half a second, all on the CPU.
 ## Quick start
 
 ```python
-from voice import Audio, open_voice
+from swapkit.voice import Audio, open_voice
 
 session = open_voice(
     {
@@ -237,8 +237,8 @@ phrase = "hey computer"
 ```
 
 ```python
-from core import load_config
-from voice import open_voice
+from swapkit.core import load_config
+from swapkit.voice import open_voice
 
 config = load_config("settings.toml")
 session = open_voice(config.section("voice"), respond=my_agent)
@@ -252,7 +252,7 @@ nothing installed.
 Register a speech-to-text, text-to-speech or gate backend in your app:
 
 ```python
-from voice import Audio, tts
+from swapkit.voice import Audio, tts
 
 @tts.register("macos_say")
 class SayTTS:

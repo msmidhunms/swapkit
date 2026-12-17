@@ -1,6 +1,6 @@
 [project]
-name = "rag"
-version = "0.1.0"
+name = "swapkit-rag"
+version = "0.2.0"
 description = "Ingest and retrieve behind one small interface, with swappable retrievers, embedders and chunkers."
 readme = "README.md"
 authors = [
@@ -8,29 +8,32 @@ authors = [
 ]
 license = "MIT"
 requires-python = ">=3.14"
-dependencies = ["core", "numpy>=1.26"]
+dependencies = ["swapkit-core", "numpy>=1.26"]
 
 [project.optional-dependencies]
 # local neural embeddings; runs on Apple Silicon (MPS), CUDA or CPU
 local = ["sentence-transformers>=3.0"]
 
 [project.entry-points."swapkit.rag"]
-bm25 = "rag.retrieval:BM25Retriever"
-dense = "rag.retrieval:DenseRetriever"
-hybrid = "rag.retrieval:HybridRetriever"
+bm25 = "swapkit.rag.retrieval:BM25Retriever"
+dense = "swapkit.rag.retrieval:DenseRetriever"
+hybrid = "swapkit.rag.retrieval:HybridRetriever"
 
 [project.entry-points."swapkit.rag.embedders"]
-hashing = "rag.embedding:HashingEmbedder"
-sentence_transformers = "rag.embedding:SentenceTransformerEmbedder"
-openai_compat = "rag.embedding:OpenAICompatEmbedder"
+hashing = "swapkit.rag.embedding:HashingEmbedder"
+sentence_transformers = "swapkit.rag.embedding:SentenceTransformerEmbedder"
+openai_compat = "swapkit.rag.embedding:OpenAICompatEmbedder"
 
 [project.entry-points."swapkit.rag.chunkers"]
-paragraph = "rag.chunking:ParagraphChunker"
-window = "rag.chunking:WindowChunker"
+paragraph = "swapkit.rag.chunking:ParagraphChunker"
+window = "swapkit.rag.chunking:WindowChunker"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "swapkit.rag"
+
 [tool.uv.sources]
-core = { workspace = true }
+swapkit-core = { workspace = true }

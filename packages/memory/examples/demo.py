@@ -11,8 +11,8 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-from core.llm import ScriptedLLM
-from memory import open_memory
+from swapkit.core.llm import ScriptedLLM
+from swapkit.memory import open_memory
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="memory-demo-"))
 yesterday = (date.today() - timedelta(days=1)).isoformat()

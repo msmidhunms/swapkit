@@ -20,7 +20,7 @@ See [Installation](../../README.md#installation) in the main README. In short:
 uv sync --all-packages
 
 # or in your own project
-uv add "rag @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/rag"
+uv add "swapkit-rag @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/rag"
 ```
 
 `rag` needs `core` and numpy. Everything works offline with the default `hashing`
@@ -29,13 +29,13 @@ sentence-transformers and PyTorch, a large download:
 
 ```sh
 uv sync --all-packages --extra local                                                  # in swapkit
-uv add "rag[local] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/rag"  # elsewhere
+uv add "swapkit-rag[local] @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/rag"  # elsewhere
 ```
 
 ## Quick start
 
 ```python
-from rag import Document, open_rag
+from swapkit.rag import Document, open_rag
 
 rag = open_rag("hybrid")      # or "bm25" / "dense"; hashing embedder, paragraph chunker
 rag.ingest([
@@ -107,8 +107,8 @@ max_chars = 1200
 ```
 
 ```python
-from core import load_config
-from rag import open_rag
+from swapkit.core import load_config
+from swapkit.rag import open_rag
 
 config = load_config("settings.toml")
 rag = open_rag(config.section("rag"))
@@ -198,7 +198,7 @@ rather than mixing two kinds of vectors.
 Register a retriever, embedder or chunker in your app:
 
 ```python
-from rag import chunkers
+from swapkit.rag import chunkers
 
 @chunkers.register("sentences")
 class SentenceChunker:

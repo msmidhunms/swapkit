@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from rag import Document, chunkers, open_rag
+from swapkit.rag import Document, chunkers, open_rag
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="rag-demo-"))
 

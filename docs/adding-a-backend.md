@@ -38,7 +38,7 @@ redis = "my_package.memory:RedisMemory"
 Inside an app, the decorator is enough:
 
 ```python
-from memory import memories
+from swapkit.memory import memories
 
 @memories.register("redis")
 class RedisMemory: ...
@@ -46,17 +46,17 @@ class RedisMemory: ...
 
 | registry | entry point group | interface (methods to write) |
 |---|---|---|
-| `core.llms` | `swapkit.llm` | `LLM`: `complete` |
-| `memory.memories` | `swapkit.memory` | `MemoryStore`: `save`, `search`, `consolidate` |
-| `rag.retrievers` | `swapkit.rag` | `Retriever`: `ingest`, `retrieve` |
-| `rag.embedders` | `swapkit.rag.embedders` | `Embedder`: `name`, `embed_documents`, `embed_query` |
-| `rag.chunkers` | `swapkit.rag.chunkers` | `Chunker`: `split` |
-| `eval.evaluators` | `swapkit.evals` | `Evaluator`: `name`, `evaluate` |
-| `agents.runtimes` | `swapkit.agents.runtimes` | `Runtime`: `run` |
-| `agents.gates` | `swapkit.agents.approval` | `ApprovalGate`: `approve` |
-| `voice.stt` | `swapkit.voice.stt` | `SpeechToText`: `transcribe` |
-| `voice.tts` | `swapkit.voice.tts` | `TextToSpeech`: `synthesize` |
-| `voice.gates` | `swapkit.voice.gate` | `SpeakerGate`: `accept` |
+| `swapkit.core.llms` | `swapkit.llm` | `LLM`: `complete` |
+| `swapkit.memory.memories` | `swapkit.memory` | `MemoryStore`: `save`, `search`, `consolidate` |
+| `swapkit.rag.retrievers` | `swapkit.rag` | `Retriever`: `ingest`, `retrieve` |
+| `swapkit.rag.embedders` | `swapkit.rag.embedders` | `Embedder`: `name`, `embed_documents`, `embed_query` |
+| `swapkit.rag.chunkers` | `swapkit.rag.chunkers` | `Chunker`: `split` |
+| `swapkit.eval.evaluators` | `swapkit.evals` | `Evaluator`: `name`, `evaluate` |
+| `swapkit.agents.runtimes` | `swapkit.agents.runtimes` | `Runtime`: `run` |
+| `swapkit.agents.gates` | `swapkit.agents.approval` | `ApprovalGate`: `approve` |
+| `swapkit.voice.stt` | `swapkit.voice.stt` | `SpeechToText`: `transcribe` |
+| `swapkit.voice.tts` | `swapkit.voice.tts` | `TextToSpeech`: `synthesize` |
+| `swapkit.voice.gates` | `swapkit.voice.gate` | `SpeakerGate`: `accept` |
 
 Each package's README describes its interface in detail.
 
