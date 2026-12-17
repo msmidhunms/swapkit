@@ -7,7 +7,7 @@ config. Each package lives in `packages/` and can be installed on its own.
 |---|---|---|
 | [core](packages/core) | config loading, the backend registry, a small LLM interface | ready |
 | [memory](packages/memory) | per-agent memory: save, search, consolidate (`files`, `sqlite`) | ready |
-| rag | retrieval over documents | stub |
+| [rag](packages/rag) | ingest and retrieve: `bm25`, `dense`, `hybrid` retrievers, swappable embedders and chunkers | ready |
 | agents | agent runtimes and tools | stub |
 | eval | evaluations | stub |
 | voice | speech to text and text to speech | stub |

@@ -25,11 +25,13 @@ members = [
 [tool.uv.sources]
 core = { workspace = true }
 memory = { workspace = true }
+rag = { workspace = true }
 
 [dependency-groups]
 dev = [
     "core[yaml]",
     "memory",
+    "rag",
     "pytest>=8.0",
     "ruff>=0.6",
 ]
