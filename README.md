@@ -6,39 +6,82 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-Building blocks for AI agents (memory, retrieval, evals, agent runtimes and voice), each
-behind one small interface, with backends you pick in a settings file. Change one line of
-config and the app runs on another memory store, retriever, evaluator, agent runtime or
-speech engine, with no code change. Each package lives in `packages/` and can be
-installed on its own.
+**Building blocks for AI agents (memory, retrieval, evals, agent runtimes and voice), where
+every part is swapped by changing one line of config.** Each part sits behind one small
+interface. The app picks a backend by name in a settings file and never imports a backend
+class, so moving from a folder of notes to SQLite, from keyword search to hybrid search,
+or from a paid API to a free local model is a config change, not a code change.
 
-```mermaid
-flowchart LR
-    subgraph app["Your app"]
-        settings["settings.toml<br/>backend = &quot;...&quot; per part"]
-        code["app code<br/>(never names a backend)"]
-    end
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="A settings file picks each backend by name. core reads it, and its registry builds the chosen backend for each package. Changing memory from files to sqlite switches the store without touching the app." width="100%">
+</p>
 
-    subgraph core["core"]
-        config["Config<br/>file + SWAPKIT__* env overrides"]
-        registry["Registry<br/>name → backend, via entry points"]
-        llm["LLM<br/>anthropic · openai_compat · scripted · echo"]
-    end
+## Highlights
 
-    subgraph parts["Packages, one interface each"]
-        memory["memory<br/>MemoryStore<br/>files · sqlite"]
-        rag["rag<br/>Retriever · Embedder · Chunker<br/>bm25 · dense · hybrid"]
-        eval["eval<br/>Evaluator<br/>retrieval · answer_match · llm_judge · ragas"]
-        agents["agents<br/>Runtime · ApprovalGate<br/>single · handoff"]
-        voice["voice<br/>SpeechToText · SpeakerGate · TextToSpeech<br/>faster_whisper · wake_phrase · piper"]
-    end
+- **Six packages, one pattern.** `core`, `memory`, `rag`, `eval`, `agents` and `voice`,
+  each installable on its own, with 32 backends between them.
+- **Plugin architecture.** Backends are found through Python entry points and checked
+  against a runtime protocol, so a third-party package adds a choice without editing
+  swapkit. `describe()` lists every choice and its options for a settings screen.
+- **Runs offline, for free.** Every part has a backend that needs no key and no download.
+  The voice assistant uses local open models: Whisper for speech to text, Piper for
+  speech, and optionally Ollama for replies.
+- **Tested in isolation.** 88 tests run in about a second. CI tests each package with only
+  its own dependencies installed, so a hidden cross-package dependency fails the build.
+- **Safe by default.** Agent tools that act on the world need approval, and the default
+  gate refuses. Memory redacts secrets before saving. Environment overrides are never
+  written back to the settings file.
 
-    settings --> config
-    code --> config
-    config -->|section| registry
-    registry -->|from_config| memory & rag & eval & agents & voice
-    llm -.-> eval & agents & memory
+## See it run
+
+Real output, from a MacBook with Apple Silicon.
+
+**One app, backends switched from the command line.** The [demo app](examples/demo_app)
+answers questions about these docs using all six packages. The last line shows which
+backends served the answer:
+
+```console
+$ SWAPKIT__MEMORY__BACKEND=sqlite SWAPKIT__RAG__BACKEND=bm25 uv run python app.py ask "Which embedder works offline?"
+`rag` needs `core` and numpy. Everything works offline with the default `hashing`
+embedder. For local neural embeddings, add the `local` extra, which installs
+sentence-transformers and PyTorch, a large download:
+
+(memory: sqlite, rag: bm25, llm: rule_based, runtime: single)
 ```
+
+**The same app, scored.** `app.py eval` runs the retrieval and answer evaluators over a
+[test set](examples/demo_app/testset.jsonl) and writes a report:
+
+```text
+| metric                     | mean  |
+|----------------------------|-------|
+| retrieval.hit_at_k         | 1.000 |
+| retrieval.recall_at_k      | 1.000 |
+| retrieval.mrr              | 0.917 |
+| answer_match.item_coverage | 0.250 |
+```
+
+Retrieval finds the right passage every time. Answer coverage is low because the demo's
+offline model returns a whole paragraph rather than writing an answer; the report makes
+that visible, which is what it is for.
+
+**A voice assistant on free local models.** [The voice demo](packages/voice/README.md)
+chains Whisper, a gate, an agent with memory tools, and Piper. Speech to text takes about
+a quarter of a second, on the CPU:
+
+```text
+[q2.wav]
+  you    : Remember that my sister's birthday is on 9 March.
+  reply  : Okay, I'll remember that.
+  timing : hear 0.26s, think 0.00s, speak 0.05s
+
+[q3.wav]
+  you    : Hey computer, what did I tell you about my sister?
+  reply  : You told me: my sister's birthday is on 9 March.
+  timing : hear 0.32s, think 0.00s, speak 0.13s
+```
+
+Each package's README has its own demo with its real output.
 
 ## Packages
 

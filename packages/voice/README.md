@@ -112,11 +112,34 @@ With an LLM, the agent decides when to use its tools, so you can talk freely.
 - Memory is kept in `--data` with the `memory` package, so what it remembers survives
   restarts. Delete the folder to start over.
 
-Output on macOS:
+Output on macOS (Apple Silicon), with three recorded questions passed as `--wav` files
+and no LLM, so the offline responder answers:
 
 ```text
-<!-- paste the demo output here -->
+speech to text : Whisper tiny.en
+text to speech : Piper en_US-lessac-medium
+gate           : loudness, min_rms 0.01
+replies        : offline responder (set ANTHROPIC_API_KEY or start Ollama for an LLM)
+data           : <temp folder>
+
+[q4.wav]
+  you    : What time is it?
+  reply  : It's 6:58 PM.
+  timing : hear 0.24s, think 0.00s, speak 0.44s
+
+[q2.wav]
+  you    : Remember that my sister's birthday is on 9 March.
+  reply  : Okay, I'll remember that.
+  timing : hear 0.26s, think 0.00s, speak 0.05s
+
+[q3.wav]
+  you    : Hey computer, what did I tell you about my sister?
+  reply  : You told me: my sister's birthday is on 9 March.
+  timing : hear 0.32s, think 0.00s, speak 0.13s
 ```
+
+Speech to text takes about a quarter of a second per sentence, and Piper speaks a reply
+in well under half a second, all on the CPU.
 
 ## Quick start
 

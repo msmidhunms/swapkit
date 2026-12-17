@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" role="img" aria-labelledby="t d">
+<title id="t">swapkit architecture</title>
+<desc id="d">A settings file picks a backend for each part by name. core reads it and its registry builds the chosen backend for each package. Changing memory's backend from files to sqlite switches the memory store; the app code stays the same.</desc>
+<style>
+  svg { --bg:#ffffff; --card:#f6f8fa; --line:#d0d7de; --fg:#1f2328; --mute:#59636e; --acc:#0969da; --accbg:#ddf4ff; --hl:#fff8c5; }
+  @media (prefers-color-scheme: dark) {
+    svg { --bg:#0d1117; --card:#161b22; --line:#30363d; --fg:#e6edf3; --mute:#9198a1; --acc:#4493f8; --accbg:#152a47; --hl:#3a3210; }
+  }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--fg); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .mute { fill: var(--mute); }
+  .acc { fill: var(--acc); }
+  .h { font-size: 11px; font-weight: 600; letter-spacing: .08em; fill: var(--mute); }
+  .bg { fill: var(--bg); stroke: var(--line); }
+  .card { fill: var(--card); stroke: var(--line); }
+  .wire { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .llm { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .chip { fill: none; stroke: var(--line); }
+  .on rect { fill: var(--accbg); stroke: var(--acc); }
+  .on text { fill: var(--acc); font-weight: 600; }
+  .dot { fill: var(--acc); }
+  .hl { fill: var(--hl); opacity: 0; animation: flash 6s ease-out infinite; }
+  .v-files { animation: first 6s infinite; }
+  .v-sqlite { opacity: 0; animation: second 6s infinite; }
+  .c-files { animation: chipA 6s infinite; }
+  .c-sqlite { opacity: 0; animation: chipB 6s infinite; }
+  @keyframes first { 0%,23% { opacity:1 } 25%,73% { opacity:0 } 75%,100% { opacity:1 } }
+  @keyframes second { 0%,23% { opacity:0 } 25%,73% { opacity:1 } 75%,100% { opacity:0 } }
+  @keyframes flash { 0%,24% { opacity:0 } 25% { opacity:.9 } 37%,74% { opacity:0 } 75% { opacity:.9 } 87%,100% { opacity:0 } }
+  @keyframes chipA { 0%,42% { opacity:1 } 44%,92% { opacity:0 } 94%,100% { opacity:1 } }
+  @keyframes chipB { 0%,42% { opacity:0 } 44%,92% { opacity:1 } 94%,100% { opacity:0 } }
+  @media (prefers-reduced-motion: reduce) {
+    .hl, .v-files, .v-sqlite, .c-files, .c-sqlite { animation: none; }
+    .dot { display: none; }
+  }
+</style>
+<rect class="bg" x="0.5" y="0.5" width="999" height="479" rx="12"/>
+
+<circle class="dot" r="4" opacity="0"><animateMotion begin="1.5s" dur="3s" repeatCount="indefinite" path="M306 113 H464 V208 H580 C602 208 602 81 624 81" keyPoints="0;1;1" keyTimes="0;0.36;1" calcMode="linear"/><animate attributeName="opacity" begin="1.5s" dur="3s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.34;0.38;1"/></circle>
+<text class="h" x="28" y="36">1 · SETTINGS FILE</text>
+<text class="h" x="352" y="36">2 · CORE</text>
+<text class="h" x="628" y="36">3 · PACKAGES, ONE INTERFACE EACH</text>
+<rect class="card" x="24" y="50" width="282" height="300" rx="10"/>
+<text class="mono mute" x="42" y="80" font-size="13"># settings.toml</text>
+<text class="mono acc" x="42" y="102" font-size="13">[memory]</text>
+<rect class="hl" x="32" y="109" width="266" height="21" rx="4"/>
+<text class="mono" x="42" y="124" font-size="13">backend = <tspan class="acc v-files">"files"</tspan></text>
+<text class="mono acc v-sqlite" x="120" y="124" font-size="13">"sqlite"</text>
+<text class="mono acc" x="42" y="168" font-size="13">[rag]</text>
+<text class="mono " x="42" y="190" font-size="13">backend = "hybrid"</text>
+<text class="mono acc" x="42" y="234" font-size="13">[agents.runtime]</text>
+<text class="mono " x="42" y="256" font-size="13">backend = "single"</text>
+<text class="mono acc" x="42" y="300" font-size="13">[voice.stt]</text>
+<text class="mono " x="42" y="322" font-size="13">backend = "faster_whisper"</text>
+<text class="mute" x="28" y="374" font-size="12">or override it for one run:</text>
+<text class="mono" x="28" y="394" font-size="12">SWAPKIT__MEMORY__BACKEND=sqlite</text>
+<rect class="card" x="348" y="50" width="232" height="82" rx="10"/>
+<text x="362" y="74" font-size="14" font-weight="600">Config</text>
+<text class="mute" x="362" y="94" font-size="12">TOML · YAML · JSON</text>
+<text class="mute" x="362" y="111" font-size="12">+ SWAPKIT__* env overrides</text>
+<rect class="card" x="348" y="158" width="232" height="100" rx="10"/>
+<text x="362" y="182" font-size="14" font-weight="600">Registry</text>
+<text class="mute" x="362" y="202" font-size="12">backend name → class</text>
+<text class="mute" x="362" y="219" font-size="12">found via entry points</text>
+<text class="mute" x="362" y="236" font-size="12">describe() feeds a settings UI</text>
+<rect class="card" x="348" y="284" width="232" height="82" rx="10"/>
+<text x="362" y="308" font-size="14" font-weight="600">LLM</text>
+<text class="mute" x="362" y="328" font-size="12">anthropic · openai_compat (Ollama)</text>
+<text class="mute" x="362" y="345" font-size="12">scripted · echo (offline)</text>
+<rect class="card" x="624" y="50" width="352" height="62" rx="10"/>
+<text x="638" y="72" font-size="14" font-weight="600">memory</text>
+<text class="mute" x="700" y="72" font-size="12">MemoryStore</text>
+<rect class="chip" x="638.0" y="83" width="47.1" height="19" rx="9.5"/>
+<text class="mono mute" x="645.0" y="96.5" font-size="11">files</text>
+<g class="on c-files"><rect x="638.0" y="83" width="47.1" height="19" rx="9.5"/><text class="mono" x="645.0" y="96.5" font-size="11">files</text></g>
+<rect class="chip" x="691.1" y="83" width="53.7" height="19" rx="9.5"/>
+<text class="mono mute" x="698.1" y="96.5" font-size="11">sqlite</text>
+<g class="on c-sqlite"><rect x="691.1" y="83" width="53.7" height="19" rx="9.5"/><text class="mono" x="698.1" y="96.5" font-size="11">sqlite</text></g>
+<rect class="card" x="624" y="122" width="352" height="62" rx="10"/>
+<text x="638" y="144" font-size="14" font-weight="600">rag</text>
+<text class="mute" x="674" y="144" font-size="12">Retriever · Embedder · Chunker</text>
+<rect class="chip" x="638.0" y="155" width="40.5" height="19" rx="9.5"/>
+<text class="mono mute" x="645.0" y="168.5" font-size="11">bm25</text>
+<rect class="chip" x="684.5" y="155" width="47.1" height="19" rx="9.5"/>
+<text class="mono mute" x="691.5" y="168.5" font-size="11">dense</text>
+<rect class="chip" x="737.6" y="155" width="53.7" height="19" rx="9.5"/>
+<text class="mono mute" x="744.6" y="168.5" font-size="11">hybrid</text>
+<g class="on"><rect x="737.6" y="155" width="53.7" height="19" rx="9.5"/><text class="mono" x="744.6" y="168.5" font-size="11">hybrid</text></g>
+<rect class="card" x="624" y="194" width="352" height="62" rx="10"/>
+<text x="638" y="216" font-size="14" font-weight="600">eval</text>
+<text class="mute" x="682" y="216" font-size="12">Evaluator</text>
+<rect class="chip" x="638.0" y="227" width="73.6" height="19" rx="9.5"/>
+<text class="mono mute" x="645.0" y="240.5" font-size="11">retrieval</text>
+<g class="on"><rect x="638.0" y="227" width="73.6" height="19" rx="9.5"/><text class="mono" x="645.0" y="240.5" font-size="11">retrieval</text></g>
+<rect class="chip" x="717.6" y="227" width="93.4" height="19" rx="9.5"/>
+<text class="mono mute" x="724.6" y="240.5" font-size="11">answer_match</text>
+<g class="on"><rect x="717.6" y="227" width="93.4" height="19" rx="9.5"/><text class="mono" x="724.6" y="240.5" font-size="11">answer_match</text></g>
+<rect class="chip" x="817.0" y="227" width="73.6" height="19" rx="9.5"/>
+<text class="mono mute" x="824.0" y="240.5" font-size="11">llm_judge</text>
+<rect class="chip" x="896.6" y="227" width="47.1" height="19" rx="9.5"/>
+<text class="mono mute" x="903.6" y="240.5" font-size="11">ragas</text>
+<rect class="card" x="624" y="266" width="352" height="62" rx="10"/>
+<text x="638" y="288" font-size="14" font-weight="600">agents</text>
+<text class="mute" x="700" y="288" font-size="12">Runtime · ApprovalGate</text>
+<rect class="chip" x="638.0" y="299" width="53.7" height="19" rx="9.5"/>
+<text class="mono mute" x="645.0" y="312.5" font-size="11">single</text>
+<g class="on"><rect x="638.0" y="299" width="53.7" height="19" rx="9.5"/><text class="mono" x="645.0" y="312.5" font-size="11">single</text></g>
+<rect class="chip" x="697.7" y="299" width="60.3" height="19" rx="9.5"/>
+<text class="mono mute" x="704.7" y="312.5" font-size="11">handoff</text>
+<rect class="chip" x="764.1" y="299" width="40.5" height="19" rx="9.5"/>
+<text class="mono mute" x="771.1" y="312.5" font-size="11">deny</text>
+<g class="on"><rect x="764.1" y="299" width="40.5" height="19" rx="9.5"/><text class="mono" x="771.1" y="312.5" font-size="11">deny</text></g>
+<rect class="chip" x="810.5" y="299" width="73.6" height="19" rx="9.5"/>
+<text class="mono mute" x="817.5" y="312.5" font-size="11">allowlist</text>
+<rect class="chip" x="890.1" y="299" width="60.3" height="19" rx="9.5"/>
+<text class="mono mute" x="897.1" y="312.5" font-size="11">console</text>
+<rect class="card" x="624" y="338" width="352" height="62" rx="10"/>
+<text x="638" y="360" font-size="14" font-weight="600">voice</text>
+<text class="mute" x="691" y="360" font-size="12">SpeechToText · Gate · TextToSpeech</text>
+<rect class="chip" x="638.0" y="371" width="106.7" height="19" rx="9.5"/>
+<text class="mono mute" x="645.0" y="384.5" font-size="11">faster_whisper</text>
+<g class="on"><rect x="638.0" y="371" width="106.7" height="19" rx="9.5"/><text class="mono" x="645.0" y="384.5" font-size="11">faster_whisper</text></g>
+<rect class="chip" x="750.7" y="371" width="86.8" height="19" rx="9.5"/>
+<text class="mono mute" x="757.7" y="384.5" font-size="11">wake_phrase</text>
+<g class="on"><rect x="750.7" y="371" width="86.8" height="19" rx="9.5"/><text class="mono" x="757.7" y="384.5" font-size="11">wake_phrase</text></g>
+<rect class="chip" x="843.5" y="371" width="67.0" height="19" rx="9.5"/>
+<text class="mono mute" x="850.5" y="384.5" font-size="11">loudness</text>
+<rect class="chip" x="916.5" y="371" width="47.1" height="19" rx="9.5"/>
+<text class="mono mute" x="923.5" y="384.5" font-size="11">piper</text>
+<g class="on"><rect x="916.5" y="371" width="47.1" height="19" rx="9.5"/><text class="mono" x="923.5" y="384.5" font-size="11">piper</text></g>
+<path class="wire" d="M306 113 H348"/>
+<path class="wire" d="M464 132 V158"/>
+<path class="wire" d="M580 208 C602 208 602 81 624 81"/>
+<path class="wire" d="M580 208 C602 208 602 153 624 153"/>
+<path class="wire" d="M580 208 C602 208 602 225 624 225"/>
+<path class="wire" d="M580 208 C602 208 602 297 624 297"/>
+<path class="wire" d="M580 208 C602 208 602 369 624 369"/>
+<path class="llm" d="M580 317 C606 317 600 89 624 89"/>
+<path class="llm" d="M580 317 C606 317 600 233 624 233"/>
+<path class="llm" d="M580 317 C606 317 600 305 624 305"/>
+<rect class="card" x="24" y="414" width="952" height="42" rx="10"/>
+<text class="h" x="40" y="439">YOUR APP</text>
+<text class="mono" x="128" y="440" font-size="13">notes = open_memory(config.section("memory"))</text>
+<text class="mute" x="530" y="440" font-size="12">the same line runs on files or sqlite: the app never names a backend</text>
+</svg>
