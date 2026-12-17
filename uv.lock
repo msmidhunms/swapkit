@@ -59,6 +59,12 @@ wheels = [
 name = "memory"
 version = "0.1.0"
 source = { editable = "packages/memory" }
+dependencies = [
+    { name = "core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "core", editable = "packages/core" }]
 
 [[package]]
 name = "packaging"
@@ -191,6 +197,7 @@ source = { virtual = "." }
 [package.dev-dependencies]
 dev = [
     { name = "core", extra = ["yaml"] },
+    { name = "memory" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -200,6 +207,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "core", extras = ["yaml"], editable = "packages/core" },
+    { name = "memory", editable = "packages/memory" },
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = ">=0.6" },
 ]
