@@ -10,7 +10,7 @@ config. Each package lives in `packages/` and can be installed on its own.
 | [rag](packages/rag) | ingest and retrieve: `bm25`, `dense`, `hybrid` retrievers, swappable embedders and chunkers | ready |
 | [agents](packages/agents) | agent runtimes (`single`, `handoff`), tools and approval gates | ready |
 | [eval](packages/eval) | one runner, many evaluators: `retrieval`, `answer_match`, `llm_judge`, `ragas` | ready |
-| voice | speech to text and text to speech | stub |
+| [voice](packages/voice) | one voice turn: speech to text, a gate (owner, wake phrase, loudness), your reply, text to speech | ready |
 
 ## Installation
 

@@ -28,6 +28,7 @@ memory = { workspace = true }
 rag = { workspace = true }
 eval = { workspace = true }
 agents = { workspace = true }
+voice = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -36,6 +37,7 @@ dev = [
     "rag",
     "eval",
     "agents",
+    "voice",
     "pytest>=8.0",
     "ruff>=0.6",
 ]

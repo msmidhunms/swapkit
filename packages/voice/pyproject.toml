@@ -1,14 +1,39 @@
 [project]
 name = "voice"
 version = "0.1.0"
-description = "Add your description here"
+description = "Voice turns (speech-to-text, owner gate, reply, text-to-speech) with every stage picked in config."
 readme = "README.md"
 authors = [
     { name = "Midhun M S", email = "msmidhunms@gmail.com" }
 ]
+license = "MIT"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = ["core"]
+
+[project.optional-dependencies]
+whisper = ["faster-whisper>=1.0", "numpy>=1.26"]
+piper = ["piper-tts>=1.2"]
+# shortcut: webrtcvad (via resemblyzer) imports pkg_resources, which setuptools 81 removed;
+# drop the pin once webrtcvad stops using it
+speaker = ["resemblyzer>=0.1.4", "numpy>=1.26", "setuptools<81"]
+
+[project.entry-points."swapkit.voice.stt"]
+scripted = "voice.speech_to_text:ScriptedSTT"
+faster_whisper = "voice.speech_to_text:FasterWhisperSTT"
+
+[project.entry-points."swapkit.voice.tts"]
+silence = "voice.text_to_speech:SilenceTTS"
+piper = "voice.text_to_speech:PiperTTS"
+
+[project.entry-points."swapkit.voice.gate"]
+allow_all = "voice.gating:AllowAll"
+loudness = "voice.gating:LoudnessGate"
+wake_phrase = "voice.gating:WakePhraseGate"
+speaker_id = "voice.gating:SpeakerIdGate"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+core = { workspace = true }
