@@ -27,7 +27,10 @@ class PiperTTS:
     """Piper voices (needs voice[piper] and a voice .onnx file). Not exercised in CI."""
 
     def __init__(self, voice: str):
-        from piper import PiperVoice
+        try:  # newer piper-tts renamed the module; `piper` stops working in 2.0
+            from piper_tts import PiperVoice
+        except ImportError:  # pragma: no cover - older piper-tts
+            from piper import PiperVoice
 
         self.voice = PiperVoice.load(voice)
 

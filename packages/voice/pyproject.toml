@@ -13,6 +13,8 @@ dependencies = ["core"]
 [project.optional-dependencies]
 whisper = ["faster-whisper>=1.0", "numpy>=1.26"]
 piper = ["piper-tts>=1.2"]
+# microphone and speaker access, used by examples/demo.py
+mic = ["sounddevice>=0.5", "numpy>=1.26"]
 # shortcut: webrtcvad (via resemblyzer) imports pkg_resources, which setuptools 81 removed;
 # drop the pin once webrtcvad stops using it
 speaker = ["resemblyzer>=0.1.4", "numpy>=1.26", "setuptools<81"]
