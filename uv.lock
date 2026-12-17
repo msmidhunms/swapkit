@@ -5,6 +5,7 @@ requires-python = ">=3.14"
 [manifest]
 members = [
     "memory",
+    "rag",
     "swapkit",
 ]
 
@@ -12,6 +13,17 @@ members = [
 name = "memory"
 version = "0.1.0"
 source = { editable = "packages/memory" }
+
+[[package]]
+name = "rag"
+version = "0.1.0"
+source = { editable = "packages/rag" }
+dependencies = [
+    { name = "memory" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "memory", editable = "packages/memory" }]
 
 [[package]]
 name = "swapkit"
