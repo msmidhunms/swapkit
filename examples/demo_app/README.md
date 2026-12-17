@@ -1,6 +1,6 @@
 # Demo app: one settings file picks every backend
 
-A small app that answers questions about swapkit's own documentation. It uses all six
+A small app that answers questions about swapkit's own documentation. It uses six
 packages and never names a backend class: [settings.toml](settings.toml) picks each
 one, so every part can be swapped without touching [app.py](app.py).
 

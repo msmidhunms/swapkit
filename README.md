@@ -18,15 +18,15 @@ or from a paid API to a free local model is a config change, not a code change.
 
 ## Highlights
 
-- **Six packages, one pattern.** `core`, `memory`, `rag`, `eval`, `agents` and `voice`,
-  each installable on its own, with 32 backends between them.
+- **Seven packages, one pattern.** `core`, `chat`, `memory`, `rag`, `eval`, `agents` and
+  `voice`, each installable on its own, with 39 backends between them.
 - **Plugin architecture.** Backends are found through Python entry points and checked
   against a runtime protocol, so a third-party package adds a choice without editing
   swapkit. `describe()` lists every choice and its options for a settings screen.
 - **Runs offline, for free.** Every part has a backend that needs no key and no download.
   The voice assistant uses local open models: Whisper for speech to text, Piper for
   speech, and optionally Ollama for replies.
-- **Tested in isolation.** 88 tests run in about a second. CI tests each package with only
+- **Tested in isolation.** 127 tests run in about two seconds. CI tests each package with only
   its own dependencies installed, so a hidden cross-package dependency fails the build.
 - **Safe by default.** Agent tools that act on the world need approval, and the default
   gate refuses. Memory redacts secrets before saving. Environment overrides are never
@@ -37,7 +37,7 @@ or from a paid API to a free local model is a config change, not a code change.
 Real output, from a MacBook with Apple Silicon.
 
 **One app, backends switched from the command line.** The [demo app](examples/demo_app)
-answers questions about these docs using all six packages. The last line shows which
+answers questions about these docs using six of the packages. The last line shows which
 backends served the answer:
 
 ```console
@@ -88,6 +88,7 @@ Each package's README has its own demo with its real output.
 | package | what it does | interface | backends |
 |---|---|---|---|
 | [core](packages/core) | config, the backend registry, a small LLM interface | `Config`, `Registry`, `LLM` | anthropic, openai_compat, scripted, echo |
+| [chat](packages/chat) | conversations with a model: sessions, tool calls, token counts | `Chat` | claude_cli, codex_cli, openai_compat, echo |
 | [memory](packages/memory) | per-agent memory: save, search, consolidate | `MemoryStore` | files, sqlite |
 | [rag](packages/rag) | ingest documents, retrieve passages | `Retriever`, `Embedder`, `Chunker` | bm25, dense, hybrid; hashing, sentence_transformers, openai_compat; paragraph, window |
 | [eval](packages/eval) | score an app with several evaluators at once | `Evaluator` | retrieval, answer_match, classification, key_facts, banned_phrases, llm_judge, ragas |
@@ -170,7 +171,7 @@ that a dependency such as `swapkit-core` comes from the same repository.
   screen, deploying, and wiring the packages together.
 - [Adding a backend](docs/adding-a-backend.md): write a class, give it a name, pick it
   in config, and run the contract tests.
-- [Demo app](examples/demo_app): a small app built from all six packages, where one
+- [Demo app](examples/demo_app): a small app built from six of the packages, where one
   settings file picks every backend.
 - [Voice assistant](packages/voice/examples/demo.py): talk to it through the microphone,
   with free local models (Whisper and Piper).
@@ -195,7 +196,8 @@ request:
 ## What is and is not tested
 
 - **In CI**: every package with its offline backends, and the demo app.
-- **By hand, on macOS with Apple Silicon and Python 3.14**: `faster_whisper` and
+- **By hand, on macOS with Apple Silicon and Python 3.14**: `claude_cli` and `codex_cli`
+  on real logins (see the [chat README](packages/chat/README.md#tests)); `faster_whisper` and
   `piper` (through the voice demo, on recorded speech); `speaker_id`'s library
   installs and imports; the `ragas` extra installs.
 - **Not run yet**: the `anthropic` and `openai_compat` LLMs, the `ragas` metrics,

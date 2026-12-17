@@ -92,6 +92,6 @@ The packages do not import each other; they meet in your app through small funct
 - **Evaluating the app**: give `eval`'s runner an `answer` function that calls your
   app, and the same test set measures every backend choice.
 
-[examples/demo_app](../examples/demo_app) is a complete app built this way, from all six
+[examples/demo_app](../examples/demo_app) is a complete app built this way, from six of the
 packages. The [voice demo](../packages/voice/examples/demo.py) wires voice, agents and
 memory together into an assistant you can talk to.

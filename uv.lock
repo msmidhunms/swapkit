@@ -11,6 +11,7 @@ resolution-markers = [
 members = [
     "swapkit",
     "swapkit-agents",
+    "swapkit-chat",
     "swapkit-core",
     "swapkit-eval",
     "swapkit-memory",
@@ -2896,6 +2897,7 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
     { name = "swapkit-agents" },
+    { name = "swapkit-chat" },
     { name = "swapkit-core", extra = ["yaml"] },
     { name = "swapkit-eval" },
     { name = "swapkit-memory" },
@@ -2910,6 +2912,7 @@ dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = ">=0.6" },
     { name = "swapkit-agents", editable = "packages/agents" },
+    { name = "swapkit-chat", editable = "packages/chat" },
     { name = "swapkit-core", extras = ["yaml"], editable = "packages/core" },
     { name = "swapkit-eval", editable = "packages/eval" },
     { name = "swapkit-memory", editable = "packages/memory" },
@@ -2921,6 +2924,17 @@ dev = [
 name = "swapkit-agents"
 version = "0.2.0"
 source = { editable = "packages/agents" }
+dependencies = [
+    { name = "swapkit-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "swapkit-core", editable = "packages/core" }]
+
+[[package]]
+name = "swapkit-chat"
+version = "0.2.0"
+source = { editable = "packages/chat" }
 dependencies = [
     { name = "swapkit-core" },
 ]

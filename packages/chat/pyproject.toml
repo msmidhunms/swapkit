@@ -1,0 +1,32 @@
+[project]
+name = "swapkit-chat"
+version = "0.2.0"
+description = "Conversations with a model behind one interface: sessions, tool calls and token counts, with a Claude or Codex login or an API."
+readme = "README.md"
+authors = [
+    { name = "Midhun M S", email = "msmidhunms@gmail.com" }
+]
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = ["swapkit-core"]
+
+[project.entry-points."swapkit.chat"]
+claude_cli = "swapkit.chat.claude_cli:ClaudeCLIChat"
+codex_cli = "swapkit.chat.codex_cli:CodexCLIChat"
+openai_compat = "swapkit.chat.openai_compat:OpenAICompatChat"
+echo = "swapkit.chat.echo:EchoChat"
+
+# also usable wherever swapkit takes an [llm]
+[project.entry-points."swapkit.llm"]
+claude_cli = "swapkit.chat.claude_cli:ClaudeCLIChat"
+codex_cli = "swapkit.chat.codex_cli:CodexCLIChat"
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "swapkit.chat"
+
+[tool.uv.sources]
+swapkit-core = { workspace = true }

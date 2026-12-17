@@ -47,6 +47,7 @@ class RedisMemory: ...
 | registry | entry point group | interface (methods to write) |
 |---|---|---|
 | `swapkit.core.llms` | `swapkit.llm` | `LLM`: `complete` |
+| `swapkit.chat.chats` | `swapkit.chat` | `Chat`: `run` |
 | `swapkit.memory.memories` | `swapkit.memory` | `MemoryStore`: `save`, `search`, `consolidate` |
 | `swapkit.rag.retrievers` | `swapkit.rag` | `Retriever`: `ingest`, `retrieve` |
 | `swapkit.rag.embedders` | `swapkit.rag.embedders` | `Embedder`: `name`, `embed_documents`, `embed_query` |

@@ -1,0 +1,67 @@
+"""Any OpenAI-compatible server: OpenAI, Ollama, OpenRouter, vLLM.
+
+Tool calling needs a model that supports it (for Ollama, see the "tools" tag).
+"""
+
+from __future__ import annotations
+
+import os
+import uuid
+from typing import Any
+
+from swapkit.chat.base import DEFAULT_SYSTEM, Reply, Tools
+from swapkit.core.llm import post_json
+
+
+class OpenAICompatChat:
+    """Any OpenAI-compatible chat completions API (OpenAI, Ollama, OpenRouter, vLLM)."""
+
+    def __init__(
+        self,
+        model: str,
+        base_url: str = "https://api.openai.com/v1",
+        api_key_env: str = "OPENAI_API_KEY",
+        timeout: float = 300.0,
+        max_tool_rounds: int = 5,
+    ):
+        self.model, self.base_url = model, base_url.rstrip("/")
+        self.api_key_env, self.timeout = api_key_env, timeout
+        self.max_tool_rounds = max_tool_rounds
+        # shortcut: conversations stay in memory until restart; evict them for long-running apps
+        self._histories: dict[str, list[dict[str, Any]]] = {}
+
+    def run(
+        self,
+        prompt: str,
+        session_id: str | None = None,
+        tools: Tools | None = None,
+        system: str | None = None,
+    ) -> Reply:
+        if tools and not (tools.functions and tools.call):
+            raise ValueError("openai_compat needs Tools(functions=..., call=...)")
+        session_id = session_id or uuid.uuid4().hex
+        start = [{"role": "system", "content": system or DEFAULT_SYSTEM}]
+        history = self._histories.get(session_id, start)
+        messages = [*history, {"role": "user", "content": prompt}]
+        key = os.environ.get(self.api_key_env, "") if self.api_key_env else ""
+        headers = {"authorization": f"Bearer {key}"} if key else {}
+        input_tokens = output_tokens = 0
+        for _ in range(self.max_tool_rounds + 1):
+            body: dict[str, Any] = {"model": self.model, "messages": messages}
+            if tools:
+                body["tools"] = tools.functions
+            data = post_json(f"{self.base_url}/chat/completions", body, headers, self.timeout)
+            message, usage = data["choices"][0]["message"], data.get("usage") or {}
+            input_tokens += usage.get("prompt_tokens", 0)
+            output_tokens += usage.get("completion_tokens", 0)
+            messages.append(message)
+            if not (tools and message.get("tool_calls")):
+                break
+            for call in message["tool_calls"]:
+                function = call["function"]
+                result = tools.call(function["name"], function["arguments"])
+                messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+        else:
+            raise RuntimeError(f"model kept calling tools after {self.max_tool_rounds} rounds")
+        self._histories[session_id] = messages
+        return Reply(message.get("content") or "", session_id, input_tokens, output_tokens)

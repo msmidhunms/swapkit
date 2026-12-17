@@ -61,7 +61,7 @@ class ScriptedLLM:
         return self.replies[index]
 
 
-def _post(url: str, body: dict, headers: dict[str, str], timeout: float) -> dict:
+def post_json(url: str, body: dict, headers: dict[str, str], timeout: float) -> dict:
     request = urllib.request.Request(
         url,
         data=json.dumps(body).encode(),
@@ -93,7 +93,7 @@ class OpenAICompatLLM:
             {"role": "user", "content": prompt}
         ]
         key = os.environ.get(self.api_key_env, "") if self.api_key_env else ""
-        reply = _post(
+        reply = post_json(
             f"{self.base_url}/chat/completions",
             {
                 "model": self.model,
@@ -132,7 +132,7 @@ class AnthropicLLM:
         }
         if system:
             body["system"] = system
-        reply = _post(
+        reply = post_json(
             f"{self.base_url}/v1/messages",
             body,
             {"x-api-key": key, "anthropic-version": "2023-06-01"},

@@ -17,6 +17,7 @@ members = [
     "packages/memory",
     "packages/rag",
     "packages/core",
+    "packages/chat",
     "packages/agents",
     "packages/eval",
     "packages/voice",
@@ -24,6 +25,7 @@ members = [
 
 [tool.uv.sources]
 swapkit-core = { workspace = true }
+swapkit-chat = { workspace = true }
 swapkit-memory = { workspace = true }
 swapkit-rag = { workspace = true }
 swapkit-eval = { workspace = true }
@@ -33,6 +35,7 @@ swapkit-voice = { workspace = true }
 [dependency-groups]
 dev = [
     "swapkit-core[yaml]",
+    "swapkit-chat",
     "swapkit-memory",
     "swapkit-rag",
     "swapkit-eval",
