@@ -128,6 +128,25 @@ def test_each_agent_has_its_own_notes(tmp_path):
     assert open_memory(files, agent="worker").topics() == []
 
 
+def test_agents_with_similar_names_share_one_database_but_no_notes(tmp_path):
+    section = {"backend": "sqlite", "sqlite": {"path": str(tmp_path / "m.db")}}
+    names = ["trip", "trip-fts", "trip_fts", "trip-fts-data", "trip_fts_data", "trip_2d_fts"]
+    names += ["trip-a", "trip_a", "trip a", "Trip", "trip_", "trip-é"]
+    stores = {name: open_memory(section, agent=name) for name in names}
+    for name, store in stores.items():
+        store.save(f"secret of <{name}>", topic="own")
+    for name, store in stores.items():
+        assert store.read("own").strip() == f"secret of <{name}>"
+        assert [hit.text for hit in store.search("secret")] == [f"secret of <{name}>"]
+
+
+def test_a_plain_agent_name_keeps_the_table_it_always_had(tmp_path):
+    section = {"backend": "sqlite", "sqlite": {"path": str(tmp_path / "m.db")}}
+    store = open_memory(section, agent="planner2")
+    store.save("x", topic="a")
+    assert store.db.execute("SELECT topic FROM notes_planner2").fetchall() == [("a",)]
+
+
 def test_files_index_lists_summaries(tmp_path):
     store = memories.create("files", directory=str(tmp_path))
     store.save("Prefers aisle seats", topic="travel", summary="Travel preferences")

@@ -156,7 +156,12 @@ planner.save("Deadline is Friday", topic="project")
 worker.topics()   # [] — the worker can't see the planner's notes
 ```
 
-With `sqlite`, all agents share one file, with one table each.
+With `sqlite`, all agents share one file, with one table each. Names that differ in any
+way, including case, are different agents.
+
+Up to 0.1.0, `sqlite` gave names such as `trip-a` and `trip_a` the same table. Names made
+only of `a-z` and `0-9` keep their notes. Any other name starts with an empty table in
+0.2.0; its old notes are still in the file, in the table `notes_trip_a`.
 
 ## Adding your own store
 

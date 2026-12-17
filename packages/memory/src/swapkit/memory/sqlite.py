@@ -51,7 +51,9 @@ class SqliteMemory(Consolidating):
 
     @property
     def _table(self) -> str:
-        return "notes_" + re.sub(r"[^a-z0-9_]", "_", self.agent.lower())
+        # "trip-a" -> "notes_trip_2d_a": no two agents share a table, and none can be named like
+        # another's search tables ("notes_trip_fts", "notes_trip_fts_data", ...)
+        return "notes_" + re.sub(r"[^a-z0-9]", lambda c: f"_{ord(c[0]):x}_", self.agent)
 
     def _try_fts(self) -> bool:
         try:
