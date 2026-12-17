@@ -1,2 +1,22 @@
-def hello() -> str:
-    return "Hello from core!"
+"""core: what every swapkit package shares.
+
+- `Config`: settings loaded from TOML, YAML or JSON, with environment overrides.
+- `Registry`: picks a backend by name, so changing one line of config swaps it.
+- `LLM`: the smallest possible text-in, text-out interface, used by memory
+  consolidation, LLM-as-judge evals and agents.
+"""
+
+from core.config import Config, load_config
+from core.llm import LLM, llms
+from core.registry import BackendInfo, Registry, RegistryError
+
+__all__ = [
+    "LLM",
+    "BackendInfo",
+    "Config",
+    "Registry",
+    "RegistryError",
+    "llms",
+    "load_config",
+]
+__version__ = "0.1.0"

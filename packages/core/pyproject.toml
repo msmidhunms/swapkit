@@ -1,13 +1,23 @@
 [project]
 name = "core"
 version = "0.1.0"
-description = "Add your description here"
+description = "Config loading, plugin registry and a small LLM interface shared by every swapkit package."
 readme = "README.md"
 authors = [
     { name = "Midhun M S", email = "msmidhunms@gmail.com" }
 ]
+license = "MIT"
 requires-python = ">=3.14"
 dependencies = []
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6.0"]
+
+[project.entry-points."swapkit.llm"]
+echo = "core.llm:EchoLLM"
+scripted = "core.llm:ScriptedLLM"
+openai_compat = "core.llm:OpenAICompatLLM"
+anthropic = "core.llm:AnthropicLLM"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
