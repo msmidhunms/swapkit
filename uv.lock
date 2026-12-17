@@ -4,10 +4,29 @@ requires-python = ">=3.14"
 
 [manifest]
 members = [
+    "agents",
+    "core",
+    "eval",
     "memory",
     "rag",
     "swapkit",
+    "voice",
 ]
+
+[[package]]
+name = "agents"
+version = "0.1.0"
+source = { editable = "packages/agents" }
+
+[[package]]
+name = "core"
+version = "0.1.0"
+source = { editable = "packages/core" }
+
+[[package]]
+name = "eval"
+version = "0.1.0"
+source = { editable = "packages/eval" }
 
 [[package]]
 name = "memory"
@@ -29,3 +48,8 @@ requires-dist = [{ name = "memory", editable = "packages/memory" }]
 name = "swapkit"
 version = "0.1.0"
 source = { virtual = "." }
+
+[[package]]
+name = "voice"
+version = "0.1.0"
+source = { editable = "packages/voice" }

@@ -16,4 +16,8 @@ dependencies = []
 members = [
     "packages/memory",
     "packages/rag",
+    "packages/core",
+    "packages/agents",
+    "packages/eval",
+    "packages/voice",
 ]
