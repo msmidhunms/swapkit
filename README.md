@@ -1,6 +1,10 @@
 # swapkit
 
 [![CI](https://github.com/msmidhunms/swapkit/actions/workflows/ci.yml/badge.svg)](https://github.com/msmidhunms/swapkit/actions/workflows/ci.yml)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 Building blocks for AI agents (memory, retrieval, evals, agent runtimes and voice), each
 behind one small interface, with backends you pick in a settings file. Change one line of
