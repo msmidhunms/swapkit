@@ -44,7 +44,7 @@ dev = [
 
 [tool.pytest.ini_options]
 addopts = "-q --import-mode=importlib"
-testpaths = ["packages"]
+testpaths = ["packages", "examples"]
 
 [tool.ruff]
 line-length = 100

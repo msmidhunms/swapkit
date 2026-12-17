@@ -1,0 +1,73 @@
+# The demo app's settings. Every [section] picks one backend by name with
+# `backend = "..."`; the table named after a backend holds its options.
+# Switching a backend is a one-line change here, or `python app.py set ...`,
+# or an environment variable such as SWAPKIT__MEMORY__BACKEND=sqlite.
+# Run `python app.py backends` to see every choice that is installed.
+
+[llm]
+backend = "rule_based"            # registered by app.py itself; or openai_compat | anthropic | echo
+
+[llm.openai_compat]               # e.g. a local Ollama
+model = "llama3.2"
+base_url = "http://localhost:11434/v1"
+api_key_env = ""
+
+[llm.anthropic]
+model = "claude-haiku-5-5"
+
+[memory]
+backend = "files"                 # files | sqlite
+
+[memory.files]
+directory = "data/memory/{agent}"
+
+[memory.sqlite]
+path = "data/memory.db"
+
+[rag]
+backend = "hybrid"                # bm25 | dense | hybrid
+
+[rag.hybrid]
+rrf_k = 60
+
+[rag.embedder]
+backend = "hashing"               # hashing | sentence_transformers | openai_compat
+
+[rag.chunker]
+backend = "paragraph"             # paragraph | window
+
+[rag.chunker.paragraph]
+max_chars = 900
+
+[evals]
+backends = ["retrieval", "answer_match"]   # add "llm_judge" or "ragas" with a real LLM
+
+[evals.llm_judge]
+criteria = ["faithfulness", "relevance"]
+
+[agents.runtime]
+backend = "single"                # single | handoff
+
+[agents.runtime.single]
+max_steps = 4
+
+[agents.approval]
+backend = "deny"                  # auto | deny | allowlist | console
+
+[voice.stt]
+backend = "scripted"              # scripted | faster_whisper
+
+[voice.stt.scripted]
+transcripts = ["hey computer, how do I switch the memory backend"]
+
+[voice.stt.faster_whisper]
+model = "tiny.en"
+
+[voice.tts]
+backend = "silence"               # silence | piper
+
+[voice.gate]
+backends = ["wake_phrase"]        # allow_all | loudness | wake_phrase | speaker_id
+
+[voice.gate.wake_phrase]
+phrase = "hey computer"

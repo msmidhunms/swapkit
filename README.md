@@ -56,6 +56,8 @@ dependency such as `core` there and install an unrelated package with the same n
   screen, deploying, and wiring the packages together.
 - [Adding a backend](docs/adding-a-backend.md): write a class, give it a name, pick it
   in config, and run the contract tests.
+- [Demo app](examples/demo_app): a small app built from all six packages, where one
+  settings file picks every backend.
 - Each package's README covers its interface, config options and a demo.
 
 ## Development

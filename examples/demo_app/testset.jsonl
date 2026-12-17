@@ -1,0 +1,6 @@
+{"question": "Which memory backends are there?", "reference_items": ["files", "sqlite"]}
+{"question": "How do environment variables override the settings file?", "reference_items": ["SWAPKIT__MEMORY__BACKEND"]}
+{"question": "Which embedder works offline with no model download?", "reference_items": ["hashing"]}
+{"question": "Which approval gate is the default for agents?", "reference_items": ["deny"]}
+{"question": "Which voice gate checks for a wake phrase?", "reference_items": ["wake_phrase"]}
+{"question": "What metrics does the retrieval evaluator report?", "reference_items": ["hit_at_k", "mrr"]}
