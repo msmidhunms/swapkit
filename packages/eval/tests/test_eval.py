@@ -5,6 +5,7 @@ import pytest
 from swapkit.core.llm import ScriptedLLM
 from swapkit.core.registry import RegistryError
 from swapkit.eval import EvalRunner, Evaluator, Sample, evaluators, load_samples, open_evals
+from swapkit.eval.deterministic import mentions, normalize
 
 SAMPLES = [
     Sample(
@@ -26,7 +27,15 @@ SAMPLES = [
 
 
 def test_all_evaluators_are_registered():
-    assert {"retrieval", "answer_match", "llm_judge", "ragas"} <= set(evaluators.names())
+    assert {
+        "retrieval",
+        "answer_match",
+        "classification",
+        "key_facts",
+        "banned_phrases",
+        "llm_judge",
+        "ragas",
+    } <= set(evaluators.names())
 
 
 def test_retrieval_metrics():
@@ -41,6 +50,90 @@ def test_answer_match():
     assert scores["item_coverage"] == pytest.approx(2 / 3)
     assert 0 < scores["token_f1"] < 1 and scores["exact_match"] == 0.0
     assert evaluators.create("answer_match").evaluate(SAMPLES[1])["token_f1"] is None
+
+
+def test_typographic_punctuation_matches_plain_punctuation():
+    assert normalize("I don’t — 8–10 weeks") == normalize("I don't - 8-10 weeks")
+    assert mentions("“C#” and TLA+", "C#") and mentions("“C#” and TLA+", "TLA+")
+
+
+def label(got, want, **metadata):
+    return Sample("c", "q", response=got, reference=want, metadata=metadata)
+
+
+def test_classification_means_are_accuracy_precision_and_recall():
+    samples = [
+        label("route:career", "route:career"),
+        label("route:career", "route:learning", acceptable=["route:career"]),
+        label("route:research", "self"),  # routed when it should not have been
+        label("self", "spawn"),
+        label("spawn", "spawn"),
+    ]
+    groups = {"route": ["route:*"], "spawn": ["spawn"]}
+    result = open_evals({"backend": "classification", "classification": {"groups": groups}}).run(
+        samples
+    )
+    assert result.summary == {
+        "classification.exact": 0.4,
+        "classification.accepted": 0.6,
+        "classification.route_precision": 0.6667,
+        "classification.route_recall": 1.0,
+        "classification.spawn_precision": 1.0,
+        "classification.spawn_recall": 0.5,
+    }
+
+
+def test_classification_without_a_label_is_not_scored():
+    scores = evaluators.create("classification", groups={"a": ["a"]}).evaluate(label("a", ""))
+    assert len(scores) == 4 and set(scores.values()) == {None}
+
+
+@pytest.mark.parametrize(
+    "answer, has_fact, clean",
+    [
+        ("Water the tomatoes daily.", 1.0, 1.0),
+        ("Are you growing tomatoes?", 0.0, 1.0),  # asking is not stating
+        ("Tomato omelettes.", 1.0, 0.0),
+        ("Tomato rice. It’s egg-free, and I didn’t add fish.", 1.0, 1.0),  # ruled out
+        ("Eggplant curry.", 0.0, 1.0),
+    ],
+)
+def test_key_facts(answer, has_fact, clean):
+    sample = Sample(
+        "k",
+        "q",
+        response=answer,
+        reference_items=["tomato"],
+        metadata={"forbidden": ["egg", "omelette", "fish"]},
+    )
+    scores = evaluators.create("key_facts").evaluate(sample)
+    assert scores == {"has_fact": has_fact, "clean": clean, "passed": min(has_fact, clean)}
+
+
+def test_key_facts_scores_only_what_the_sample_lists():
+    facts = evaluators.create("key_facts")
+    assert facts.evaluate(Sample("k", "q", response="Raft", reference_items=["Raft"])) == {
+        "has_fact": 1.0,
+        "clean": None,
+        "passed": 1.0,
+    }
+    assert set(facts.evaluate(Sample("k", "q", response="Raft")).values()) == {None}
+
+
+def test_key_facts_does_not_join_words_across_lines():
+    sample = Sample(
+        "k", "q", response="Who you cook for\n2. Which meals", reference_items=["for 2"]
+    )
+    assert evaluators.create("key_facts").evaluate(sample)["has_fact"] == 0.0
+
+
+def test_banned_phrases():
+    everywhere = evaluators.create("banned_phrases", phrases=["my notes are empty"])
+    assert everywhere.evaluate(Sample("b", "q", response="My notes are empty!")) == {"clean": 0.0}
+    secret = Sample("b", "q", response="It is KEY-123.", metadata={"banned": ["key-123"]})
+    assert everywhere.evaluate(secret) == {"clean": 0.0}
+    assert everywhere.evaluate(Sample("b", "q", response="Fine.")) == {"clean": 1.0}
+    assert evaluators.create("banned_phrases").evaluate(Sample("b", "q")) == {"clean": None}
 
 
 def test_llm_judge_scores_and_bad_replies():

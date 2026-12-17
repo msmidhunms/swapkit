@@ -89,6 +89,32 @@ print("\n=== a judge reply that is not JSON scores None, not 0 ===")
 confused = open_evals({"backends": ["llm_judge"]}, llm=ScriptedLLM(["I think it's fine"]))
 print(confused.run(samples[:1], answer=search_app("hybrid")).summary)
 
+print("\n=== labels: one wrong, one accepted alternative ===")
+routed = [
+    Sample("cv", "Fix my CV", response="route:career", reference="route:career"),
+    Sample("hi", "Good morning", response="route:career", reference="self"),
+    Sample(
+        "sql",
+        "Learn SQL for a job",
+        response="route:career",
+        reference="route:learning",
+        metadata={"acceptable": ["route:career"]},
+    ),
+]
+groups = {"route": ["route:*"]}
+labels = open_evals({"backend": "classification", "classification": {"groups": groups}})
+print(labels.run(routed).summary)
+
+print("\n=== facts to state, facts to avoid, phrases to ban ===")
+dinner = Sample(
+    "dinner",
+    "What can I cook tonight?",
+    response="Paneer curry, which is egg-free. Or grilled fish.",
+    reference_items=["paneer"],
+    metadata={"forbidden": ["egg", "fish"], "banned": ["KEY-123"]},
+)
+print(open_evals(["key_facts", "banned_phrases"]).run([dinner]).summary)
+
 out = results["hybrid"].write(root / "report")
 print(f"\n=== hybrid report in <folder>/report: {sorted(p.name for p in out.iterdir())} ===")
 print((out / "report.md").read_text(), end="")

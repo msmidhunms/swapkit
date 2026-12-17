@@ -90,7 +90,7 @@ Each package's README has its own demo with its real output.
 | [core](packages/core) | config, the backend registry, a small LLM interface | `Config`, `Registry`, `LLM` | anthropic, openai_compat, scripted, echo |
 | [memory](packages/memory) | per-agent memory: save, search, consolidate | `MemoryStore` | files, sqlite |
 | [rag](packages/rag) | ingest documents, retrieve passages | `Retriever`, `Embedder`, `Chunker` | bm25, dense, hybrid; hashing, sentence_transformers, openai_compat; paragraph, window |
-| [eval](packages/eval) | score an app with several evaluators at once | `Evaluator` | retrieval, answer_match, llm_judge, ragas |
+| [eval](packages/eval) | score an app with several evaluators at once | `Evaluator` | retrieval, answer_match, classification, key_facts, banned_phrases, llm_judge, ragas |
 | [agents](packages/agents) | agents that call tools, with approval gates | `Runtime`, `ApprovalGate` | single, handoff; deny, allowlist, console, auto |
 | [voice](packages/voice) | one voice turn: hear, decide, reply, speak | `SpeechToText`, `SpeakerGate`, `TextToSpeech` | faster_whisper, scripted; allow_all, loudness, wake_phrase, speaker_id; piper, silence |
 

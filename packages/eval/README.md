@@ -7,6 +7,9 @@ Pick them as a list in config:
 |---|---|---|
 | `retrieval` | do the retrieved passages contain the expected items? `hit_at_k`, `recall_at_k`, `mrr` | nothing: offline, instant |
 | `answer_match` | does the answer match the reference? `token_f1`, `exact_match`, `item_coverage` | nothing: offline, instant |
+| `classification` | is the predicted label right? `exact`, `accepted`, and precision and recall for groups of labels | nothing: offline, instant |
+| `key_facts` | does the answer state a key fact and avoid the wrong ones? `has_fact`, `clean`, `passed` | nothing: offline, instant |
+| `banned_phrases` | is the answer free of phrases it must never contain? `clean` | nothing: offline, instant |
 | `llm_judge` | a 1-5 score per rubric question, such as faithfulness and relevance | any swapkit LLM |
 | `ragas` | [Ragas](https://docs.ragas.io) 0.4 metrics: context precision and recall, faithfulness, answer relevancy | the `ragas` extra and an LLM API or Ollama |
 
@@ -25,8 +28,8 @@ uv sync --all-packages
 uv add "swapkit-eval @ git+https://github.com/msmidhunms/swapkit#subdirectory=packages/eval"
 ```
 
-`eval` needs only `core`. The `retrieval`, `answer_match` and `llm_judge` evaluators
-need nothing else. For `ragas`, add the `ragas` extra:
+`eval` needs only `core`, and so does every evaluator but `ragas`. For that one, add the
+`ragas` extra:
 
 ```sh
 uv sync --all-packages --extra ragas                                                  # in swapkit
@@ -73,9 +76,15 @@ samples = load_samples("testset.jsonl")        # load_samples(path, limit=10) fo
 | `id` | a name for the sample; made from the question if left out | reports |
 | `response` | the app's answer; filled by the runner when you pass `answer=` | `answer_match`, `llm_judge`, `ragas` |
 | `contexts` | retrieved passages, best first (`retrieved_contexts` also works); filled by `answer=` | `retrieval`, `llm_judge`, `ragas` |
-| `reference` | a reference answer | `answer_match`, `llm_judge` (`correctness`), `ragas` |
-| `reference_items` | names a good answer or passage should mention | `retrieval`, `answer_match` |
+| `reference` | a reference answer, or the right label | `answer_match`, `classification`, `llm_judge` (`correctness`), `ragas` |
+| `reference_items` | names a good answer or passage should mention | `retrieval`, `answer_match`, `key_facts` |
+| `acceptable` | other labels that would also be right | `classification` |
+| `forbidden` | facts that make the answer wrong, such as an outdated value | `key_facts` |
+| `banned` | phrases the answer must not contain | `banned_phrases` |
 | `metadata` | anything else; unknown fields end up here | reports |
+
+`acceptable`, `forbidden` and `banned` are lists kept in `metadata`: in a JSONL file write
+them as ordinary fields, in Python pass `metadata={"forbidden": [...]}`.
 
 The alternative names match Ragas datasets, so a Ragas test set loads as it is.
 
@@ -127,6 +136,49 @@ stay distinct.
   short reference scores low even when it is right, so read it alongside the others.
 - `exact_match`: 1 if they are the same after normalising.
 - `item_coverage`: the share of `reference_items` the answer mentions.
+
+### `classification`
+
+For routers, intent detectors and anything else that picks a label. The `response` is the
+predicted label and the `reference` is the right one.
+
+- `exact`: 1 if they are the same.
+- `accepted`: 1 if the prediction is the `reference` or one of the `acceptable` labels.
+- `<group>_precision` and `<group>_recall`: one pair for each group of labels you name.
+  They ask whether the prediction fell in the group, not whether it was the right label
+  inside it. A sample that does not count towards one scores `None`, so the mean in the
+  summary is the real precision or recall.
+
+```toml
+[evals.classification.groups]
+specialist = ["route:*", "multi:*"]     # * matches any ending
+spawn = ["spawn"]
+```
+
+### `key_facts`
+
+For short facts where a wrong one matters as much as a missing one.
+
+- `has_fact`: 1 if the answer states any of the `reference_items`. List the ways to write
+  one fact; for the share of several facts, use `item_coverage`. A question does not count:
+  "Are you growing tomatoes?" does not state "tomato".
+- `clean`: 1 if the answer offers none of the `forbidden` items. A sentence with a negation
+  in it does not count, so "egg-free" does not suggest "egg". That also means a forbidden
+  item is missed when its sentence has an unrelated "no" or "not".
+- `passed`: 1 if every one of the two that could be scored is 1.
+
+Matching is whole-word as in `retrieval`, and also takes a plural `s` or `es`.
+
+### `banned_phrases`
+
+- `clean`: 1 if the answer contains none of the sample's `banned` phrases, nor any of the
+  `phrases` set for every sample. Use it for a planted secret, or a stock reply such as
+  "I have no notes". Unlike `forbidden`, a phrase counts wherever it appears.
+
+```toml
+[evals.banned_phrases]
+phrases = ["as an AI language model"]
+```
 
 ### `llm_judge`
 
@@ -296,6 +348,12 @@ misspelt       hit=0 mrr=0.00  answer: ''
 === a judge reply that is not JSON scores None, not 0 ===
 {'llm_judge.faithfulness': None, 'llm_judge.relevance': None}
 
+=== labels: one wrong, one accepted alternative ===
+{'classification.exact': 0.3333, 'classification.accepted': 0.6667, 'classification.route_precision': 0.6667, 'classification.route_recall': 1.0}
+
+=== facts to state, facts to avoid, phrases to ban ===
+{'key_facts.has_fact': 1.0, 'key_facts.clean': 0.0, 'key_facts.passed': 0.0, 'banned_phrases.clean': 1.0}
+
 === hybrid report in <folder>/report: ['records.jsonl', 'report.md', 'scores.csv', 'summary.json'] ===
 # Eval report
 
@@ -325,6 +383,7 @@ What it shows:
   question, since no word in it matches exactly.
 - **Reading `token_f1`**: in the report it is low even though every answer is right,
   because the app answers with a whole passage while the reference is one or two words.
+- **Labels, facts and phrases**: the fish fails the dinner answer, while "egg-free" does not.
 - **A bad judge reply** scores `None`, so it does not drag the average down as a 0 would.
 
 ## Tests

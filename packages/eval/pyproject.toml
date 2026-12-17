@@ -16,6 +16,9 @@ ragas = ["ragas>=0.4.4,<0.5", "openai>=1.40", "anthropic>=0.40", "instructor>=1.
 [project.entry-points."swapkit.evals"]
 retrieval = "swapkit.eval.deterministic:RetrievalEvaluator"
 answer_match = "swapkit.eval.deterministic:AnswerMatchEvaluator"
+classification = "swapkit.eval.deterministic:ClassificationEvaluator"
+key_facts = "swapkit.eval.deterministic:KeyFactsEvaluator"
+banned_phrases = "swapkit.eval.deterministic:BannedPhrasesEvaluator"
 llm_judge = "swapkit.eval.judge:LLMJudgeEvaluator"
 ragas = "swapkit.eval.ragas_backend:RagasEvaluator"
 
