@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-chat"
-version = "0.2.0"
+version = "0.3.0"
 description = "Conversations with a model behind one interface: sessions, tool calls and token counts, with a Claude or Codex login or an API."
 readme = "README.md"
 authors = [

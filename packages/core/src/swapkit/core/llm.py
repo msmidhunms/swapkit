@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.request
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Protocol, runtime_checkable
 
 from swapkit.core.registry import Registry
@@ -153,3 +153,25 @@ def extract_json(text: str) -> dict:
     if not isinstance(found, dict):
         raise ValueError("expected a JSON object")
     return found
+
+
+def ask_json[T](
+    llm: LLM,
+    prompt: str,
+    check: Callable[[dict], T],
+    system: str | None = None,
+    attempts: int = 2,
+) -> T:
+    """Ask for a JSON object that `check` accepts, retrying with the reason when it does not.
+
+    `check` returns the validated result or raises ValueError, whose message is shown to
+    the model on the next try. Raises ValueError when every attempt fails.
+    """
+    asked, problem = prompt, ""
+    for _ in range(attempts):
+        try:
+            return check(extract_json(llm.complete(asked, system=system)))
+        except ValueError as error:
+            problem = str(error)
+            asked = f"{prompt}\nYour previous reply was rejected: {problem}. Reply with valid JSON."
+    raise ValueError(f"model reply invalid: {problem}")

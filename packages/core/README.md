@@ -153,6 +153,30 @@ fails when the LLM is created. Keys are read from the environment variable named
 `swapkit.core.llm.extract_json(reply)` pulls the JSON object out of a model reply, even with
 text or a code fence around it.
 
+`ask_json(llm, prompt, check, system=None, attempts=2)` asks for JSON that `check` accepts.
+`check` returns the result or raises `ValueError`, and its message is shown to the model on
+the next try.
+
+## Vault
+
+Secrets in one JSON file only you can read, kept out of everything a model can see:
+
+```python
+from swapkit.core import Vault
+
+vault = Vault("~/.config/myapp/vault.json", known={"BOT_TOKEN": "the bot's token"})
+vault.set("MY_API_KEY", "...")
+vault.load_into_environment()               # for the code that needs the key
+subprocess.run(cmd, env=vault.clean_env())  # but not for a process a model can steer
+vault.redact(text)                          # before text is saved, logged or shown
+vault.protect_logs()                        # on every log line and traceback
+```
+
+`redact` removes stored values and anything shaped like a well-known key (OpenAI, GitHub,
+Slack, AWS, Google, Telegram, JWTs, private keys, bearer tokens). It is a safety net, not a
+guarantee: a key in an unfamiliar format that was never stored can slip through.
+`redact_shapes(text)` does the shape part without a vault.
+
 ## Tests
 
 ```sh

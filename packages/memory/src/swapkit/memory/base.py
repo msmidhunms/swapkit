@@ -20,21 +20,14 @@ from datetime import date
 from typing import Protocol, runtime_checkable
 
 from swapkit.core import LLM, Registry
+from swapkit.core.vault import MARKER, SHAPES, redact_shapes
 
 TOPIC = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 NOTE_MAX_CHARS = 8000
 MAX_NOTES = 200
 SUMMARY_MAX_CHARS = 150
 
-# shapes of common secret keys; saved text never keeps them (a safety net, not a guarantee)
-SECRET_SHAPES = re.compile(
-    r"\bsk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
-    r"|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}"
-    r"|\b\d{8,10}:[A-Za-z0-9_-]{35}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----"
-    r"|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
-    r"|(?i:bearer)\s+[A-Za-z0-9._~+/=-]{24,}"
-)
-SECRET_MARKER = "[secret removed]"
+SECRET_SHAPES, SECRET_MARKER = SHAPES, MARKER  # the names before they moved to core
 
 
 @dataclass(frozen=True)
@@ -117,7 +110,7 @@ def check_topic(topic: str) -> str:
 
 
 def redact(text: str) -> str:
-    return SECRET_SHAPES.sub(SECRET_MARKER, text)
+    return redact_shapes(text)
 
 
 def one_line(summary: str) -> str:

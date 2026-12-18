@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-agents"
-version = "0.2.0"
+version = "0.3.0"
 description = "Agent runtime, tools and approval gates behind small interfaces, picked in config."
 readme = "README.md"
 authors = [

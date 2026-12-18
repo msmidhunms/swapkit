@@ -16,7 +16,7 @@ import re
 from datetime import date
 
 from swapkit.core import LLM
-from swapkit.core.llm import extract_json
+from swapkit.core.llm import ask_json
 from swapkit.memory.base import NOTE_MAX_CHARS, Note, Report
 
 EXPIRES = re.compile(r"\(expires: (\d{4}-\d{2}-\d{2})\)")
@@ -128,15 +128,7 @@ def ask_plan(llm: LLM, notes: list[Note], today: date) -> dict:
     ]
     prompt = TASK.format(today=today, target=NOTE_TARGET_CHARS, notes=json.dumps(shown, indent=1))
     existing = {n.topic for n in notes}
-    asked, problem = prompt, ""
-    for _ in range(ATTEMPTS):
-        reply = llm.complete(asked, system=SYSTEM)
-        try:
-            return check_plan(extract_json(reply), existing)
-        except ValueError as error:
-            problem = str(error)
-            asked = f"{prompt}\nYour previous reply was rejected: {problem}. Reply with valid JSON."
-    raise ValueError(f"model reply invalid: {problem}")
+    return ask_json(llm, prompt, lambda plan: check_plan(plan, existing), SYSTEM, ATTEMPTS)
 
 
 def check_plan(plan: object, existing: set[str]) -> dict:

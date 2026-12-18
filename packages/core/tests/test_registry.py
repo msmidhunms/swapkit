@@ -3,7 +3,7 @@ from typing import Protocol, runtime_checkable
 import pytest
 
 from swapkit.core import Registry, RegistryError, llms
-from swapkit.core.llm import ScriptedLLM, extract_json
+from swapkit.core.llm import ScriptedLLM, ask_json, extract_json
 
 
 @runtime_checkable
@@ -87,3 +87,25 @@ def test_extract_json():
     with pytest.raises(ValueError):
         extract_json("no json here")
     assert isinstance(ScriptedLLM(), ScriptedLLM)
+
+
+def _positive(plan: dict) -> int:
+    if not isinstance(plan.get("n"), int) or plan["n"] < 1:
+        raise ValueError('"n" must be a positive whole number')
+    return plan["n"]
+
+
+def test_ask_json_retries_with_the_reason_and_returns_what_the_check_gives():
+    llm = ScriptedLLM(["no json here", '{"n": 0}', 'Sure: {"n": 3}'])
+    assert ask_json(llm, "Pick", _positive, system="JSON only", attempts=3) == 3
+    (first, system), (second, _), (third, _) = llm.prompts
+    assert first == "Pick" and system == "JSON only"
+    assert "rejected: no JSON object found" in second
+    assert third.startswith("Pick\n") and '"n" must be a positive' in third
+
+
+def test_ask_json_gives_up_after_the_attempts():
+    llm = ScriptedLLM(['{"n": -1}'])
+    with pytest.raises(ValueError, match='model reply invalid: "n" must be'):
+        ask_json(llm, "Pick", _positive)
+    assert len(llm.prompts) == 2
