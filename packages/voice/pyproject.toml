@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-voice"
-version = "0.3.0"
+version = "0.4.0"
 description = "Voice turns (speech-to-text, owner gate, reply, text-to-speech) with every stage picked in config."
 readme = "README.md"
 authors = [

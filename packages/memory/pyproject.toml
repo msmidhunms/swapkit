@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-memory"
-version = "0.3.0"
+version = "0.4.0"
 description = "Per-agent memory behind one small interface (save, search, consolidate), with swappable stores."
 readme = "README.md"
 authors = [

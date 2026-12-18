@@ -75,7 +75,7 @@ backend = "claude_cli"
 ## The interface
 
 ```python
-chat.run(prompt, session_id=None, tools=None, system=None) -> Reply
+chat.run(prompt, session_id=None, tools=None, system=None, on_text=None) -> Reply
 ```
 
 - **`session_id`**: pass the one from the last `Reply` to continue. Without it a new
@@ -83,6 +83,9 @@ chat.run(prompt, session_id=None, tools=None, system=None) -> Reply
 - **`system`**: the instructions. They take effect when a conversation starts.
 - **`Reply`**: `text`, `session_id`, `input_tokens` and `output_tokens`. Input tokens
   include cached ones.
+- **`on_text`**: called with the answer so far each time the model writes more, to show
+  it growing. After a tool call it starts again with the next message. `claude_cli` and
+  `openai_compat` stream; `codex_cli` and `echo` call it once with the whole answer.
 - A turn with no answer raises `RuntimeError`.
 
 Claude and Codex keep their conversations on disk, so a session can continue after a

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from swapkit.chat.base import Reply, Tools
+from swapkit.chat.base import OnText, Reply, Tools
 
 
 class EchoChat:
@@ -14,5 +14,8 @@ class EchoChat:
         session_id: str | None = None,
         tools: Tools | None = None,
         system: str | None = None,
+        on_text: OnText | None = None,
     ) -> Reply:
+        if on_text:
+            on_text(f"echo: {prompt}")
         return Reply(f"echo: {prompt}", session_id or "echo")

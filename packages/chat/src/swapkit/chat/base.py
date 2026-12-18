@@ -1,6 +1,6 @@
 """The chat interface: one turn of a conversation, with tools and token counts.
 
-    run(prompt, session_id, tools, system) -> Reply
+    run(prompt, session_id, tools, system, on_text) -> Reply
 
 `swapkit.core.LLM` is text in, text out. A chat backend also continues a conversation,
 lets the model call the app's tools, and reports what the turn used.
@@ -19,6 +19,9 @@ from swapkit.core import Registry
 DEFAULT_SYSTEM = "You are a concise, helpful assistant."
 _SECRET_NAME = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD)S?$", re.IGNORECASE)
 _LOGINS = {"CLAUDE_CODE_OAUTH_TOKEN"}  # a login on a machine with no browser, not an API key
+
+
+OnText = Callable[[str], None]  # gets the answer so far, as the model writes it
 
 
 @dataclass(frozen=True)
@@ -59,11 +62,13 @@ class Chat(Protocol):
         session_id: str | None = None,
         tools: Tools | None = None,
         system: str | None = None,
+        on_text: OnText | None = None,
     ) -> Reply:
         """Run one turn. Without a `session_id` a new conversation starts.
 
-        `system` takes effect when a conversation starts. Raises RuntimeError if the
-        model gives no answer.
+        `system` takes effect when a conversation starts. `on_text`, if given, is called
+        with the answer so far each time the model writes more; after a tool call it starts
+        again with the next message. Raises RuntimeError if the model gives no answer.
         """
         ...
 

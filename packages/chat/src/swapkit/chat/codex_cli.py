@@ -18,6 +18,7 @@ from pathlib import Path
 
 from swapkit.chat.base import (
     DEFAULT_SYSTEM,
+    OnText,
     Reply,
     Tools,
     ToolServer,
@@ -63,6 +64,7 @@ class CodexCLIChat:
         session_id: str | None = None,
         tools: Tools | None = None,
         system: str | None = None,
+        on_text: OnText | None = None,
     ) -> Reply:
         common = ["--json", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules"]
         for feature in DISABLED:
@@ -93,6 +95,9 @@ class CodexCLIChat:
         if result.returncode and not text:
             detail = (result.stderr or result.stdout).strip()[-500:]
             raise RuntimeError(f"codex exited {result.returncode}: {detail}")
+        if on_text and text:
+            # shortcut: codex exec --json gives whole messages only, so the answer comes at once
+            on_text(text)
         return Reply(text, thread or session_id or "", tokens_in, tokens_out)
 
 

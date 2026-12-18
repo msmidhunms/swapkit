@@ -5,11 +5,13 @@ Tool calling needs a model that supports it (for Ollama, see the "tools" tag).
 
 from __future__ import annotations
 
+import json
 import os
+import urllib.request
 import uuid
 from typing import Any
 
-from swapkit.chat.base import DEFAULT_SYSTEM, Reply, Tools
+from swapkit.chat.base import DEFAULT_SYSTEM, OnText, Reply, Tools
 from swapkit.core.llm import post_json
 
 
@@ -36,6 +38,7 @@ class OpenAICompatChat:
         session_id: str | None = None,
         tools: Tools | None = None,
         system: str | None = None,
+        on_text: OnText | None = None,
     ) -> Reply:
         if tools and not (tools.functions and tools.call):
             raise ValueError("openai_compat needs Tools(functions=..., call=...)")
@@ -50,7 +53,12 @@ class OpenAICompatChat:
             body: dict[str, Any] = {"model": self.model, "messages": messages}
             if tools:
                 body["tools"] = tools.functions
-            data = post_json(f"{self.base_url}/chat/completions", body, headers, self.timeout)
+            url = f"{self.base_url}/chat/completions"
+            if on_text:
+                body |= {"stream": True, "stream_options": {"include_usage": True}}
+                data = _streamed(url, body, headers, self.timeout, on_text)
+            else:
+                data = post_json(url, body, headers, self.timeout)
             message, usage = data["choices"][0]["message"], data.get("usage") or {}
             input_tokens += usage.get("prompt_tokens", 0)
             output_tokens += usage.get("completion_tokens", 0)
@@ -65,3 +73,41 @@ class OpenAICompatChat:
             raise RuntimeError(f"model kept calling tools after {self.max_tool_rounds} rounds")
         self._histories[session_id] = messages
         return Reply(message.get("content") or "", session_id, input_tokens, output_tokens)
+
+
+def _streamed(url: str, body: dict, headers: dict, timeout: float, on_text: OnText) -> dict:
+    """POST with `stream: true` and rebuild the reply as the plain call would return it."""
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode(),
+        headers={"content-type": "application/json", **headers},
+        method="POST",
+    )
+    content, calls, usage = "", {}, {}
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
+        for raw in response:  # server-sent events: "data: {...}" lines
+            line = raw.decode().strip()
+            if not line.startswith("data:"):
+                continue
+            payload = line.removeprefix("data:").strip()
+            if payload == "[DONE]":
+                break
+            chunk = json.loads(payload)
+            usage = chunk.get("usage") or usage
+            for choice in chunk.get("choices") or []:
+                delta = choice.get("delta") or {}
+                if delta.get("content"):
+                    content += delta["content"]
+                    on_text(content)
+                # a tool call arrives in pieces: its id and name first, then its arguments
+                for piece in delta.get("tool_calls") or []:
+                    function = {"name": "", "arguments": ""}
+                    call = calls.setdefault(piece.get("index", 0), {"function": function})
+                    call["id"] = piece.get("id") or call.get("id", "")
+                    call["type"] = piece.get("type") or "function"
+                    for key in ("name", "arguments"):
+                        call["function"][key] += (piece.get("function") or {}).get(key) or ""
+    message: dict[str, Any] = {"role": "assistant", "content": content or None}
+    if calls:
+        message["tool_calls"] = [calls[index] for index in sorted(calls)]
+    return {"choices": [{"message": message}], "usage": usage}

@@ -242,3 +242,124 @@ def test_openai_compat_stops_endless_tool_calls(monkeypatch):
 def test_openai_compat_needs_functions():
     with pytest.raises(ValueError, match="functions"):
         open_chat("openai_compat", model="m").run("hi", tools=TOOLS)
+
+
+# ---- streaming: on_text gets the answer so far
+
+
+def partial(event):
+    return {"type": "stream_event", "event": event}
+
+
+def text(piece):
+    return partial({"type": "content_block_delta", "delta": {"type": "text_delta", "text": piece}})
+
+
+STREAM = [
+    {"type": "system", "subtype": "init", "session_id": "s-1"},
+    partial({"type": "message_start"}),
+    text("Let me check."),
+    partial({"type": "message_start"}),  # after a tool call, the next message
+    text("It is "),
+    text("1."),
+    {"type": "assistant", "message": {"content": [{"type": "text", "text": "It is 1."}]}},
+    {**CLAUDE, "type": "result", "result": "It is 1."},
+]
+
+
+@pytest.fixture
+def popen(monkeypatch):
+    """Stand in for a streaming `claude`: set `popen.lines`, then read `popen.command`."""
+
+    class Process:
+        returncode = 0
+
+        def __init__(self, command, stdin, stdout, stderr, text, env):
+            popen.command, popen.env = command, env
+            self.stdin = io.StringIO()
+            self.stdout = io.StringIO("".join(json.dumps(e) + "\n" for e in popen.lines))
+            self.returncode = popen.returncode
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def wait(self):
+            return self.returncode
+
+        def kill(self):
+            pass
+
+    class Popen:
+        lines, returncode = STREAM, 0
+
+    popen = Popen()
+    monkeypatch.setattr(subprocess, "Popen", Process)
+    return popen
+
+
+def test_claude_streams_the_answer_as_it_grows(popen):
+    seen = []
+    reply = open_chat("claude_cli").run("hi", on_text=seen.append)
+    assert seen == ["Let me check.", "It is ", "It is 1."]
+    assert (reply.text, reply.session_id, reply.input_tokens, reply.output_tokens) == (
+        "It is 1.",
+        "s-1",
+        5,
+        4,
+    )
+    assert values(popen.command, "--output-format") == ["stream-json"]
+    assert {"--verbose", "--include-partial-messages", "--restricted"} <= set(popen.command)
+
+
+def test_a_streamed_claude_error_raises(popen):
+    popen.lines = [{"type": "result", "is_error": True, "result": "limit reached"}]
+    popen.returncode = 1
+    with pytest.raises(RuntimeError, match="limit"):
+        open_chat("claude_cli").run("hi", on_text=lambda so_far: None)
+
+
+def test_codex_and_echo_give_the_whole_answer_at_once(ran):
+    ran.stdout = GOOD["codex_cli"]
+    seen = []
+    open_chat("codex_cli").run("hi", on_text=seen.append)
+    open_chat("echo").run("hi", on_text=seen.append)
+    assert seen == ["hi", "echo: hi"]
+
+
+def sse(*chunks):
+    lines = [f"data: {json.dumps(chunk)}\n\n" for chunk in chunks] + ["data: [DONE]\n\n"]
+    return io.BytesIO("".join(lines).encode())
+
+
+def test_openai_compat_streams_and_still_calls_tools(monkeypatch):
+    requests, usage = [], {"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 2}}
+
+    def delta(**fields):
+        return {"choices": [{"delta": fields}]}
+
+    def piece(**function):
+        return delta(tool_calls=[{"index": 0, "function": function}])
+
+    first = {"index": 0, "id": "c1", "type": "function", "function": {"name": "add"}}
+    rounds = iter(
+        [
+            sse(delta(tool_calls=[first]), piece(arguments='{"a"'), piece(arguments=": 1}"), usage),
+            sse(delta(content="It is "), delta(content="1."), usage),
+        ]
+    )
+
+    def urlopen(request, timeout):
+        requests.append(json.loads(request.data))
+        return next(rounds)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    called, seen = [], []
+    tools = Tools(functions=FUNCTIONS, call=lambda name, args: called.append((name, args)) or "1")
+    reply = open_chat("openai_compat", model="m").run("add", tools=tools, on_text=seen.append)
+    assert called == [("add", '{"a": 1}')] and seen == ["It is ", "It is 1."]
+    assert requests[0]["stream"] is True
+    assert requests[1]["messages"][-2]["tool_calls"][0]["id"] == "c1"
+    assert (reply.text, reply.input_tokens, reply.output_tokens) == ("It is 1.", 20, 4)

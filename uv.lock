@@ -2889,7 +2889,7 @@ wheels = [
 
 [[package]]
 name = "swapkit"
-version = "0.3.0"
+version = "0.4.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
@@ -2922,7 +2922,7 @@ dev = [
 
 [[package]]
 name = "swapkit-agents"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/agents" }
 dependencies = [
     { name = "swapkit-core" },
@@ -2933,7 +2933,7 @@ requires-dist = [{ name = "swapkit-core", editable = "packages/core" }]
 
 [[package]]
 name = "swapkit-chat"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/chat" }
 dependencies = [
     { name = "swapkit-core" },
@@ -2944,7 +2944,7 @@ requires-dist = [{ name = "swapkit-core", editable = "packages/core" }]
 
 [[package]]
 name = "swapkit-core"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/core" }
 
 [package.optional-dependencies]
@@ -2958,7 +2958,7 @@ provides-extras = ["yaml"]
 
 [[package]]
 name = "swapkit-eval"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/eval" }
 dependencies = [
     { name = "swapkit-core" },
@@ -2984,7 +2984,7 @@ provides-extras = ["ragas"]
 
 [[package]]
 name = "swapkit-memory"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/memory" }
 dependencies = [
     { name = "swapkit-core" },
@@ -2995,7 +2995,7 @@ requires-dist = [{ name = "swapkit-core", editable = "packages/core" }]
 
 [[package]]
 name = "swapkit-rag"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/rag" }
 dependencies = [
     { name = "numpy" },
@@ -3017,7 +3017,7 @@ provides-extras = ["local"]
 
 [[package]]
 name = "swapkit-voice"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "packages/voice" }
 dependencies = [
     { name = "swapkit-core" },

@@ -30,4 +30,4 @@ def open_chat(section: Mapping[str, Any] | str, **extra: Any) -> Chat:
 
 
 __all__ = ["Chat", "Reply", "ToolServer", "Tools", "chats", "open_chat"]
-__version__ = "0.3.0"
+__version__ = "0.4.0"

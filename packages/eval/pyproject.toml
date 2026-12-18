@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-eval"
-version = "0.3.0"
+version = "0.4.0"
 description = "One eval runner that holds several evaluators at once (deterministic, LLM-as-judge, Ragas), picked in config."
 readme = "README.md"
 authors = [
