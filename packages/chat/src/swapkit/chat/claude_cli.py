@@ -13,7 +13,15 @@ import tempfile
 import threading
 from collections.abc import Callable
 
-from swapkit.chat.base import DEFAULT_SYSTEM, OnText, Reply, Tools, safe_environment, server_of
+from swapkit.chat.base import (
+    DEFAULT_SYSTEM,
+    OnText,
+    Reply,
+    Tools,
+    check_cancel,
+    safe_environment,
+    server_of,
+)
 
 
 class ClaudeCLIChat:
@@ -37,9 +45,13 @@ class ClaudeCLIChat:
         tools: Tools | None = None,
         system: str | None = None,
         on_text: OnText | None = None,
+        cancel: threading.Event | None = None,
     ) -> Reply:
+        check_cancel(cancel)
+        streamed = bool(on_text or cancel)  # a running process can only be stopped this way
         # Not --safe-mode, which would also block the app's own MCP server.
-        output = ["stream-json", "--verbose", "--include-partial-messages"] if on_text else ["json"]
+        stream = ["stream-json", "--verbose", "--include-partial-messages"]
+        output = stream if streamed else ["json"]
         command = ["claude", "-p", "--output-format", *output, "--model", self.model]
         command += ["--restricted", "--strict-mcp-config", "--disable-slash-commands"]
         command += ["--tools", "", "--system-prompt", system or DEFAULT_SYSTEM]
@@ -51,8 +63,10 @@ class ClaudeCLIChat:
         if session_id:
             command += ["--resume", session_id]
         # the prompt goes through stdin so message text is never parsed as a flag
-        if on_text:
-            result = _stream(command, prompt, self.timeout, self.environment(), on_text)
+        if streamed:
+            result = _stream(
+                command, prompt, self.timeout, self.environment(), on_text or _ignore, cancel
+            )
         else:
             result = subprocess.run(
                 command,
@@ -63,7 +77,7 @@ class ClaudeCLIChat:
                 env=self.environment(),
             )
         # streamed, the last line is the result: the same object that `json` prints
-        last = result.stdout.strip().rpartition("\n")[2] if on_text else result.stdout
+        last = result.stdout.strip().rpartition("\n")[2] if streamed else result.stdout
         try:
             data = json.loads(last)
         except json.JSONDecodeError:
@@ -83,10 +97,20 @@ class ClaudeCLIChat:
         )
 
 
+def _ignore(_text: str) -> None:
+    pass
+
+
 def _stream(
-    command: list[str], prompt: str, timeout: float, env: dict[str, str], on_text: OnText
+    command: list[str],
+    prompt: str,
+    timeout: float,
+    env: dict[str, str],
+    on_text: OnText,
+    cancel: threading.Event | None = None,
 ) -> subprocess.CompletedProcess:
-    """Run `claude` with stream-json output, passing on the answer as it grows."""
+    """Run `claude` with stream-json output, passing on the answer as it grows. Killed as
+    soon as `cancel` is set."""
     timed_out = threading.Event()
     # stderr goes to a file, so a chatty one cannot fill its pipe and stall the command
     with tempfile.TemporaryFile("w+") as errors:
@@ -100,6 +124,15 @@ def _stream(
         ) as process:
             timer = threading.Timer(timeout, lambda: (timed_out.set(), process.kill()))
             timer.start()
+            if cancel is not None:
+
+                def watch() -> None:  # ends with the process
+                    while process.poll() is None:
+                        if cancel.wait(0.05):
+                            process.kill()
+                            return
+
+                threading.Thread(target=watch, daemon=True).start()
             try:
                 process.stdin.write(prompt)
                 process.stdin.close()
@@ -110,6 +143,7 @@ def _stream(
                 process.wait()
             finally:
                 timer.cancel()
+        check_cancel(cancel)
         if timed_out.is_set():
             raise subprocess.TimeoutExpired(command, timeout)
         errors.seek(0)

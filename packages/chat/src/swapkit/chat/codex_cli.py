@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import subprocess
 import tempfile
+import threading
 from collections.abc import Callable
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from swapkit.chat.base import (
     Reply,
     Tools,
     ToolServer,
+    check_cancel,
     safe_environment,
     server_of,
 )
@@ -65,7 +67,9 @@ class CodexCLIChat:
         tools: Tools | None = None,
         system: str | None = None,
         on_text: OnText | None = None,
+        cancel: threading.Event | None = None,
     ) -> Reply:
+        check_cancel(cancel)  # shortcut: not stopped mid-call; use Popen like claude_cli if needed
         common = ["--json", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules"]
         for feature in DISABLED:
             common += ["--disable", feature]
@@ -91,6 +95,7 @@ class CodexCLIChat:
             timeout=self.timeout,
             env=self.environment(),
         )
+        check_cancel(cancel)
         text, thread, tokens_in, tokens_out = parse(result.stdout)
         if result.returncode and not text:
             detail = (result.stderr or result.stdout).strip()[-500:]

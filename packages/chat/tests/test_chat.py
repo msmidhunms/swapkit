@@ -1,12 +1,15 @@
 import io
 import json
 import subprocess
+import sys
+import threading
+import time
 import tomllib
 import urllib.request
 
 import pytest
 
-from swapkit.chat import Chat, Tools, ToolServer, chats, open_chat
+from swapkit.chat import Cancelled, Chat, Tools, ToolServer, chats, open_chat
 from swapkit.core import llms
 
 SERVER = ToolServer("app", "python", ["-m", "app.tools"], {"APP_DB": 'a "quoted" path'})
@@ -363,3 +366,29 @@ def test_openai_compat_streams_and_still_calls_tools(monkeypatch):
     assert requests[0]["stream"] is True
     assert requests[1]["messages"][-2]["tool_calls"][0]["id"] == "c1"
     assert (reply.text, reply.input_tokens, reply.output_tokens) == ("It is 1.", 20, 4)
+
+
+def test_cancel_kills_a_running_claude_at_once(monkeypatch):
+    real = subprocess.Popen
+    script = "import sys, time; sys.stdin.read(); time.sleep(30)"  # thinks for a long time
+
+    def slow(command, **options):
+        return real([sys.executable, "-c", script], **options)
+
+    monkeypatch.setattr(subprocess, "Popen", slow)
+    cancel = threading.Event()
+    threading.Timer(0.2, cancel.set).start()
+    started = time.monotonic()
+    with pytest.raises(Cancelled):
+        open_chat("claude_cli").run("hi", cancel=cancel)  # no on_text: still stoppable
+    assert time.monotonic() - started < 3
+
+
+@pytest.mark.parametrize("backend", ["echo", "claude_cli", "codex_cli"])
+def test_an_already_cancelled_turn_never_starts(backend, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("started"))
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: pytest.fail("started"))
+    cancel = threading.Event()
+    cancel.set()
+    with pytest.raises(Cancelled):
+        open_chat(backend).run("hi", cancel=cancel)

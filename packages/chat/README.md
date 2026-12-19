@@ -75,7 +75,7 @@ backend = "claude_cli"
 ## The interface
 
 ```python
-chat.run(prompt, session_id=None, tools=None, system=None, on_text=None) -> Reply
+chat.run(prompt, session_id=None, tools=None, system=None, on_text=None, cancel=None) -> Reply
 ```
 
 - **`session_id`**: pass the one from the last `Reply` to continue. Without it a new
@@ -86,7 +86,11 @@ chat.run(prompt, session_id=None, tools=None, system=None, on_text=None) -> Repl
 - **`on_text`**: called with the answer so far each time the model writes more, to show
   it growing. After a tool call it starts again with the next message. `claude_cli` and
   `openai_compat` stream; `codex_cli` and `echo` call it once with the whole answer.
-- A turn with no answer raises `RuntimeError`.
+- **`cancel`**: a `threading.Event`. Set it from another thread to stop the turn, for
+  example when the user has moved on: `run` raises `Cancelled` and gives no reply.
+  `claude_cli` kills its process at once, and `openai_compat` stops between streamed
+  pieces and tool rounds; `codex_cli` and `echo` check it before and after the call.
+- A turn with no answer raises `RuntimeError` (`Cancelled` is one too).
 
 Claude and Codex keep their conversations on disk, so a session can continue after a
 restart. `openai_compat` keeps them in memory: after a restart, an old `session_id` starts

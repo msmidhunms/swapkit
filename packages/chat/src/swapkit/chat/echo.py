@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from swapkit.chat.base import OnText, Reply, Tools
+import threading
+
+from swapkit.chat.base import OnText, Reply, Tools, check_cancel
 
 
 class EchoChat:
@@ -15,7 +17,9 @@ class EchoChat:
         tools: Tools | None = None,
         system: str | None = None,
         on_text: OnText | None = None,
+        cancel: threading.Event | None = None,
     ) -> Reply:
+        check_cancel(cancel)
         if on_text:
             on_text(f"echo: {prompt}")
         return Reply(f"echo: {prompt}", session_id or "echo")

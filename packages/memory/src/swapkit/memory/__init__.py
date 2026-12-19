@@ -26,4 +26,4 @@ def open_memory(section: dict[str, Any] | str, agent: str = "default") -> Memory
 
 
 __all__ = ["Hit", "MemoryStore", "Note", "NoteStore", "Report", "memories", "open_memory"]
-__version__ = "0.4.0"
+__version__ = "0.5.0"

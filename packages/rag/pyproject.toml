@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-rag"
-version = "0.4.0"
+version = "0.5.0"
 description = "Ingest and retrieve behind one small interface, with swappable retrievers, embedders and chunkers."
 readme = "README.md"
 authors = [

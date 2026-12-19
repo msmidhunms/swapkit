@@ -1,6 +1,6 @@
 """The chat interface: one turn of a conversation, with tools and token counts.
 
-    run(prompt, session_id, tools, system, on_text) -> Reply
+    run(prompt, session_id, tools, system, on_text, cancel) -> Reply
 
 `swapkit.core.LLM` is text in, text out. A chat backend also continues a conversation,
 lets the model call the app's tools, and reports what the turn used.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
@@ -22,6 +23,15 @@ _LOGINS = {"CLAUDE_CODE_OAUTH_TOKEN"}  # a login on a machine with no browser, n
 
 
 OnText = Callable[[str], None]  # gets the answer so far, as the model writes it
+
+
+class Cancelled(RuntimeError):
+    """The turn was stopped through `cancel` before it finished; there is no reply."""
+
+
+def check_cancel(cancel: threading.Event | None) -> None:
+    if cancel is not None and cancel.is_set():
+        raise Cancelled("the turn was cancelled")
 
 
 @dataclass(frozen=True)
@@ -63,12 +73,15 @@ class Chat(Protocol):
         tools: Tools | None = None,
         system: str | None = None,
         on_text: OnText | None = None,
+        cancel: threading.Event | None = None,
     ) -> Reply:
         """Run one turn. Without a `session_id` a new conversation starts.
 
         `system` takes effect when a conversation starts. `on_text`, if given, is called
         with the answer so far each time the model writes more; after a tool call it starts
-        again with the next message. Raises RuntimeError if the model gives no answer.
+        again with the next message. Setting `cancel` stops the turn and raises Cancelled:
+        `claude_cli` and streamed `openai_compat` stop at once, the others before or after
+        their call. Raises RuntimeError if the model gives no answer.
         """
         ...
 

@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import urllib.request
 import uuid
 from typing import Any
 
-from swapkit.chat.base import DEFAULT_SYSTEM, OnText, Reply, Tools
+from swapkit.chat.base import DEFAULT_SYSTEM, OnText, Reply, Tools, check_cancel
 from swapkit.core.llm import post_json
 
 
@@ -39,6 +40,7 @@ class OpenAICompatChat:
         tools: Tools | None = None,
         system: str | None = None,
         on_text: OnText | None = None,
+        cancel: threading.Event | None = None,
     ) -> Reply:
         if tools and not (tools.functions and tools.call):
             raise ValueError("openai_compat needs Tools(functions=..., call=...)")
@@ -50,15 +52,17 @@ class OpenAICompatChat:
         headers = {"authorization": f"Bearer {key}"} if key else {}
         input_tokens = output_tokens = 0
         for _ in range(self.max_tool_rounds + 1):
+            check_cancel(cancel)
             body: dict[str, Any] = {"model": self.model, "messages": messages}
             if tools:
                 body["tools"] = tools.functions
             url = f"{self.base_url}/chat/completions"
             if on_text:
                 body |= {"stream": True, "stream_options": {"include_usage": True}}
-                data = _streamed(url, body, headers, self.timeout, on_text)
+                data = _streamed(url, body, headers, self.timeout, on_text, cancel)
             else:
                 data = post_json(url, body, headers, self.timeout)
+            check_cancel(cancel)
             message, usage = data["choices"][0]["message"], data.get("usage") or {}
             input_tokens += usage.get("prompt_tokens", 0)
             output_tokens += usage.get("completion_tokens", 0)
@@ -75,7 +79,14 @@ class OpenAICompatChat:
         return Reply(message.get("content") or "", session_id, input_tokens, output_tokens)
 
 
-def _streamed(url: str, body: dict, headers: dict, timeout: float, on_text: OnText) -> dict:
+def _streamed(
+    url: str,
+    body: dict,
+    headers: dict,
+    timeout: float,
+    on_text: OnText,
+    cancel: threading.Event | None = None,
+) -> dict:
     """POST with `stream: true` and rebuild the reply as the plain call would return it."""
     request = urllib.request.Request(
         url,
@@ -86,6 +97,7 @@ def _streamed(url: str, body: dict, headers: dict, timeout: float, on_text: OnTe
     content, calls, usage = "", {}, {}
     with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
         for raw in response:  # server-sent events: "data: {...}" lines
+            check_cancel(cancel)  # leaving the block closes the connection
             line = raw.decode().strip()
             if not line.startswith("data:"):
                 continue

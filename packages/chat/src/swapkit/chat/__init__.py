@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from swapkit.chat.base import Chat, Reply, Tools, ToolServer, chats
+from swapkit.chat.base import Cancelled, Chat, Reply, Tools, ToolServer, chats
 
 
 def open_chat(section: Mapping[str, Any] | str, **extra: Any) -> Chat:
@@ -29,5 +29,5 @@ def open_chat(section: Mapping[str, Any] | str, **extra: Any) -> Chat:
     return chats.from_config(section, **extra)
 
 
-__all__ = ["Chat", "Reply", "ToolServer", "Tools", "chats", "open_chat"]
-__version__ = "0.4.0"
+__all__ = ["Cancelled", "Chat", "Reply", "ToolServer", "Tools", "chats", "open_chat"]
+__version__ = "0.5.0"

@@ -1,6 +1,6 @@
 [project]
 name = "swapkit-core"
-version = "0.4.0"
+version = "0.5.0"
 description = "Config loading, plugin registry and a small LLM interface shared by every swapkit package."
 readme = "README.md"
 authors = [
